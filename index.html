@@ -1,0 +1,2220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vipin Kumar Singh | Full-Stack Software Engineer</title>
+    <meta name="author" content="Vipin Kumar Singh" />
+    <meta
+      name="description"
+      content="Portfolio of Vipin Kumar Singh, a Full-Stack Software Engineer with 3+ years of experience in React, TypeScript, Node.js, Python, FastAPI, PostgreSQL and AI-powered applications."
+    />
+    <meta
+      property="og:title"
+      content="Vipin Kumar Singh | Full-Stack Software Engineer"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Explore Vipin’s work in web engineering, cloud services and AI applications."
+    />
+    <meta name="theme-color" content="#fafaff" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%236434dc'/%3E%3Cpath d='M9 10L20 31L31 10' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E"
+    />
+    <script>
+      const $ = (s) => document.querySelector(s),
+        all = (s) => [...document.querySelectorAll(s)];
+      const systemTheme = matchMedia("(prefers-color-scheme:dark)");
+      let choice;
+      try {
+        choice = localStorage.getItem("theme");
+      } catch {}
+      function theme() {
+        const dark = choice ? choice === "dark" : systemTheme.matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        $("meta[name=theme-color]").content = dark ? "#0b0b14" : "#fafaff";
+        $("#theme")?.setAttribute("aria-pressed", dark);
+      }
+      theme();
+    </script>
+    <style>
+      :root {
+        --bg: #fafaff;
+        --surface: #fff;
+        --ink: #131429;
+        --muted: #535970;
+        --line: #e3e3ef;
+        --accent: #6836da;
+        --tint: #f0ebff;
+        --wash: #e7deff;
+        --shadow: 0 10px 32px #33206c0a;
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --bg: #0b0b14;
+        --surface: #161621;
+        --ink: #fafaff;
+        --muted: #babacc;
+        --line: #303040;
+        --accent: #b295ff;
+        --tint: #2c2247;
+        --wash: #302052;
+        --shadow: 0 12px 35px #0002;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 88px;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        transition:
+          background 0.35s,
+          color 0.35s;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.17;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: clamp(30px, 4vw, 46px);
+        margin-bottom: 28px;
+      }
+      h3 {
+        font-size: 21px;
+        margin-block: 12px;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      a,
+      button {
+        color: inherit;
+        text-decoration: none;
+        transition: 0.22s;
+        cursor: pointer;
+      }
+      button {
+        font: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      svg {
+        width: 21px;
+        height: 21px;
+        flex: none;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .wrap {
+        width: min(89%, 1190px);
+        margin: auto;
+      }
+      section {
+        padding-top: 88px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .row,
+      .btn,
+      .brand,
+      nav,
+      .social,
+      .tag,
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn,
+      .pill,
+      .card,
+      .round {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .btn,
+      .round,
+      .social a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        gap: 9px;
+      }
+      .btn {
+        padding: 13px 21px;
+        border-radius: 13px;
+        font-size: 15px;
+        font-weight: 620;
+      }
+      .primary,
+      [aria-pressed="true"].filter {
+        background: linear-gradient(115deg, #7942ee, #5831d3);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 7px 19px #6939d632;
+      }
+      .round,
+      .social a {
+        width: 46px;
+        border-radius: 50%;
+      }
+      .btn:hover,
+      .card:hover,
+      .round:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .social a:hover,
+      nav a:hover,
+      .accent,
+      .brand span,
+      .tag,
+      summary {
+        color: var(--accent);
+      }
+      .skip {
+        position: fixed;
+        top: -100px;
+        z-index: 10;
+        background: var(--surface);
+        padding: 12px;
+      }
+      .skip:focus {
+        top: 0;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--line);
+      }
+      header .wrap {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -1.25px;
+        gap: 0;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+        margin-right: 9px;
+        color: var(--accent);
+        stroke-width: 2.5;
+      }
+      nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        padding: 5%;
+        box-shadow: var(--shadow);
+        gap: 0;
+      }
+      nav a {
+        font-size: 15px;
+        font-weight: 540;
+        padding: 12px 0;
+        color: var(--muted);
+        position: relative;
+      }
+      nav.open {
+        display: grid;
+        animation: rise 0.25s;
+      }
+      nav [aria-current] {
+        color: var(--accent);
+      }
+      nav [aria-current]:after {
+        content: "";
+        position: absolute;
+        background: currentColor;
+        height: 2px;
+        bottom: 3px;
+        left: 0;
+        width: 100%;
+        border-radius: 4px;
+      }
+      #progress {
+        height: 2px;
+        background: var(--accent);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      [data-theme="light"] #theme svg:last-child,
+      [data-theme="dark"] #theme svg:first-child {
+        display: none;
+      }
+      /* Profile */
+      #home {
+        position: relative;
+        isolation: isolate;
+        padding: 52px 0;
+        animation: rise 0.6s;
+      }
+      #home:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(
+            ellipse closest-side at 76% 48%,
+            var(--wash),
+            transparent 155%
+          ),
+          radial-gradient(ellipse at 0 5%, var(--tint), transparent 48%);
+        mask-image: linear-gradient(black 85%, transparent);
+      }
+      #home .wrap {
+        align-items: center;
+        gap: 44px;
+      }
+      .hello {
+        font-size: 21px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .hello:before,
+      .tag:before {
+        content: "";
+        width: 32px;
+        height: 2px;
+        background: var(--accent);
+      }
+      h1 {
+        font-size: clamp(30px, 9.45vw, 68px);
+        letter-spacing: -0.065em;
+        margin: 12px 0;
+        font-weight: 780;
+      }
+      .role {
+        font-size: clamp(18px, 5.15vw, 35px);
+        letter-spacing: -0.045em;
+        font-weight: 670;
+        line-height: 1.25;
+        background: linear-gradient(100deg, var(--accent), #4962d9);
+        background-clip: text;
+        color: transparent;
+      }
+      [data-theme="dark"] .role {
+        background-image: linear-gradient(100deg, var(--accent), #8dbfff);
+      }
+      .intro {
+        max-width: 540px;
+        margin: 21px 0;
+        font-size: clamp(16px, 1.3vw, 19px);
+        line-height: 1.7;
+      }
+      .meta {
+        font-size: 14px;
+        font-weight: 540;
+        margin-bottom: 30px;
+      }
+      .meta svg {
+        color: var(--accent);
+        width: 18px;
+      }
+      .meta .row {
+        gap: 7px;
+      }
+      .actions {
+        gap: 14px;
+      }
+      .secondary {
+        margin-top: 20px;
+      }
+      .secondary > a {
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+      }
+      .social {
+        gap: 0;
+      }
+      .social a {
+        color: var(--muted);
+      }
+      .art {
+        position: relative;
+        width: min(100%, 490px);
+        aspect-ratio: 1;
+        margin: auto;
+        display: grid;
+        place-items: center;
+        container-type: inline-size;
+      }
+      .art:before {
+        content: "";
+        position: absolute;
+        inset: -5%;
+        background: radial-gradient(#9070df66 1px, transparent 1.4px)
+          center/20px 20px;
+        mask-image: radial-gradient(ellipse, black 44%, transparent 74%);
+      }
+      .sphere {
+        position: absolute;
+        width: 60%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font:
+          bold italic 19cqw Arial,
+          sans-serif;
+        letter-spacing: -0.1em;
+        padding-right: 0.12em;
+        text-shadow: 0 5px 12px #32138a66;
+        background:
+          radial-gradient(ellipse at 27% 15%, #fff9, transparent 24%),
+          radial-gradient(
+            circle at 30% 25%,
+            #bb9aff,
+            #8246fa 39%,
+            #4523b9 68%,
+            #a587ff 83%
+          );
+        box-shadow:
+          inset 3px 5px 9px #fff9,
+          inset -8px -14px 25px #acaaff88,
+          0 26px 45px #633bd64d;
+        animation: drift 7s ease-in-out infinite alternate;
+      }
+      .art img {
+        position: absolute;
+        width: 81%;
+        height: 91%;
+        object-fit: cover;
+        border-radius: 32px;
+        box-shadow:
+          0 18px 55px #582bc639,
+          0 0 0 7px var(--surface);
+        outline: 1px solid #9462ff80;
+        outline-offset: 13px;
+      }
+      .pill {
+        position: absolute;
+        gap: 9px;
+        padding: 2.6cqw 4cqw;
+        border-radius: 3.6cqw;
+        font-size: clamp(12px, 3.7cqw, 18px);
+        font-weight: 660;
+        box-shadow: 0 12px 28px #3920761c;
+      }
+      .pill svg {
+        width: 6cqw;
+        height: 6cqw;
+      }
+      .react {
+        top: 17%;
+        left: 0;
+        color: #078ab8;
+      }
+      .node {
+        top: 48%;
+        right: -2%;
+        color: #44943e;
+      }
+      .fast {
+        bottom: 9%;
+        left: 7%;
+        color: #009688;
+      }
+      .pill span {
+        color: var(--ink);
+      }
+      /* Cards and timeline */
+      .card {
+        padding: 25px;
+        border-radius: 20px;
+        transition: 0.25s;
+      }
+      .card > svg,
+      .stat div {
+        color: var(--accent);
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        background: var(--tint);
+        border-radius: 13px;
+      }
+      .tag {
+        font: 600 12px/1.5 monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        margin-bottom: 12px;
+      }
+      .stats {
+        padding-top: 14px;
+      }
+      .stat {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .stat div {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+      }
+      .stat svg {
+        width: 27px;
+        height: 27px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 30px;
+        line-height: 1.3;
+        letter-spacing: -1px;
+        color: var(--ink);
+      }
+      .stat p,
+      small {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .stat:nth-child(3n + 2) div {
+        background: #def6ff;
+        color: #08799f;
+      }
+      .stat:nth-child(3n) div {
+        background: #d7f8ee;
+        color: #058262;
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 16px;
+      }
+      .badges span {
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: var(--tint);
+      }
+      #catalog {
+        margin-top: 20px;
+      }
+      #catalog h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+      }
+      #catalog svg {
+        color: var(--accent);
+      }
+      #jobs {
+        border-left: 2px solid var(--line);
+        margin-left: 8px;
+        padding-left: 25px;
+      }
+      #jobs article {
+        position: relative;
+      }
+      #jobs article:before {
+        content: "";
+        position: absolute;
+        left: -34px;
+        top: 32px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 5px var(--tint);
+      }
+      ul {
+        padding-left: 18px;
+      }
+      .filters {
+        margin-bottom: 22px;
+      }
+      .filter {
+        font-size: 14px;
+        padding: 9px 14px;
+      }
+      #work {
+        align-items: start;
+      }
+      #work article {
+        animation: rise 0.4s;
+      }
+      #work article > svg {
+        display: block;
+        width: 100%;
+        height: 116px;
+        padding: 28px;
+        margin-bottom: 20px;
+        background:
+          radial-gradient(circle, var(--surface), transparent),
+          linear-gradient(120deg, var(--wash), #55bbff40);
+        stroke-width: 1.3;
+      }
+      summary {
+        cursor: pointer;
+        padding: 12px 0;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      details[open] p {
+        animation: rise 0.35s;
+      }
+      #contact article {
+        background: linear-gradient(120deg, var(--surface) 35%, var(--tint));
+        padding: clamp(20px, 5vw, 60px);
+        overflow-wrap: anywhere;
+      }
+      #contact .row {
+        margin-top: 18px;
+      }
+      footer {
+        margin-top: 70px;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+      #top {
+        position: fixed;
+        bottom: 24px;
+        right: 20px;
+      }
+      #feedback:not(:empty) {
+        pointer-events: none;
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 14px 20px;
+        border-radius: 16px;
+        width: max-content;
+        max-width: 90%;
+        z-index: 8;
+      }
+      @media (max-width: 700px) {
+        #feedback:not(:empty) {
+          bottom: 84px;
+          font-size: 14px;
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+      @keyframes drift {
+        to {
+          background-position: 6px -5px;
+          transform: translateY(-5px);
+        }
+      }
+      @media (min-width: 600px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .secondary .social {
+          border-left: 1px solid var(--line);
+          padding-left: 12px;
+          margin-left: 9px;
+        }
+        #home .wrap,
+        #jobs {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (min-width: 900px) {
+        #menu {
+          display: none;
+        }
+        nav,
+        nav.open {
+          display: flex;
+          position: static;
+          padding: 0;
+          box-shadow: none;
+          background: none;
+          gap: clamp(20px, 2.7vw, 42px);
+        }
+        #home {
+          padding: clamp(62px, 6vw, 94px) 0;
+        }
+        #home .wrap {
+          grid-template-columns: 1.23fr 1fr;
+          gap: 3%;
+        }
+        h1 {
+          font-size: min(5.1vw, 68px);
+        }
+        .role {
+          font-size: min(2.75vw, 35px);
+        }
+        .grid:where(:not(#jobs, #catalog, #home .wrap)) {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        header .wrap {
+          height: 84px;
+        }
+        .meta {
+          gap: 23px;
+        }
+      }
+      @media (max-width: 510px) {
+        .actions .btn {
+          width: 100%;
+        }
+        .secondary {
+          justify-content: center;
+          gap: 2px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        .card {
+          padding: 19px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      #menu[aria-expanded="false"] svg:last-child,
+      #menu[aria-expanded="true"] svg:first-child {
+        display: none;
+      }
+      .stack {
+        font-size: 28px;
+        margin: 48px 0 0;
+      }
+      #contact small {
+        display: block;
+        margin-top: 16px;
+      }
+      #contact a.row {
+        margin: 0;
+      }
+      #contact .accent:hover,
+      .secondary > a:hover {
+        text-decoration: underline;
+      }
+      #skills .card p {
+        margin-top: 10px;
+      }
+      #home .wrap > * {
+        min-width: 0;
+      }
+      nav.open {
+        max-height: calc(100dvh - 78px);
+        overflow: auto;
+      }
+      .reveal {
+        animation: rise 0.5s ease-out;
+      }
+      #home:before {
+        background-size: 110% 110%;
+        animation: wash 10s ease-in-out alternate infinite;
+      }
+      @keyframes wash {
+        to {
+          background-position: 100% 100%;
+        }
+      }
+      @media (min-width: 900px) {
+        .react {
+          left: -4%;
+        }
+        .fast {
+          left: 0;
+        }
+        .node {
+          right: -4%;
+        }
+      }
+      @media (min-width: 600px) and (max-width: 899px) {
+        #home .wrap {
+          justify-items: center;
+          text-align: center;
+        }
+        #home .row,
+        .hello {
+          justify-content: center;
+        }
+      }
+      @media (forced-colors: active) {
+        .role {
+          color: CanvasText;
+        }
+      }
+      @media (max-width: 899px) {
+        #home {
+          padding: 32px 0 45px;
+        }
+        #home .wrap {
+          gap: 0;
+          text-align: center;
+          justify-items: center;
+        }
+        #home .wrap > div:first-child {
+          display: contents;
+        }
+        #home .row,
+        .hello {
+          justify-content: center;
+        }
+        .art {
+          grid-row: 4;
+          width: min(94%, 390px);
+          margin: 22px auto 0;
+        }
+        .intro {
+          margin: 18px auto;
+        }
+        .meta {
+          margin-bottom: 20px;
+        }
+        .hello {
+          font-size: 18px;
+        }
+        .hello:after {
+          content: "";
+          width: 32px;
+          height: 2px;
+          background: var(--accent);
+        }
+        .secondary {
+          margin-top: 12px;
+        }
+      }
+      @media (min-width: 900px) and (max-width: 990px) {
+        .actions .btn {
+          padding: 12px;
+          font-size: 14px;
+        }
+      }
+      @media (min-width: 900px) {
+        #about .grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        #about article:first-child,
+        #about article:nth-child(4) {
+          grid-column: span 2;
+          background: linear-gradient(120deg, var(--surface), var(--tint));
+        }
+      }
+      #contact .row a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+      }
+      #contact .row a.accent {
+        display: block;
+        line-height: 1.5;
+        padding: 10px 0;
+      }
+      #contact .row > a.row {
+        margin: 0;
+      }
+      #work article:nth-child(even) > svg {
+        background: linear-gradient(130deg, #38d4bc26, #4a8fff30);
+      }
+      #work article:nth-child(3n) > svg {
+        background: linear-gradient(130deg, #ffba632a, #ff70952a);
+      }
+      .save:disabled {
+        opacity: 0.7;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ --><svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <symbol
+        id="i-code-xml"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m18 16 4-4-4-4" />
+        <path d="m6 8-4 4 4 4" />
+        <path d="m14.5 4-5 16" />
+      </symbol>
+      <symbol
+        id="i-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol
+        id="i-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </symbol>
+      <symbol
+        id="i-menu"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="4" x2="20" y1="12" y2="12" />
+        <line x1="4" x2="20" y1="6" y2="6" />
+        <line x1="4" x2="20" y1="18" y2="18" />
+      </symbol>
+      <symbol
+        id="i-x"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol
+        id="i-map-pin"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+        />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol
+        id="i-briefcase-business"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 12h.01" />
+        <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        <path d="M22 13a18.15 18.15 0 0 1-20 0" />
+        <rect width="20" height="14" x="2" y="6" rx="2" />
+      </symbol>
+      <symbol
+        id="i-arrow-up-right"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M7 7h10v10" />
+        <path d="M7 17 17 7" />
+      </symbol>
+      <symbol
+        id="i-contact-round"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M16 2v2" />
+        <path d="M17.915 22a6 6 0 0 0-12 0" />
+        <path d="M8 2v2" />
+        <circle cx="12" cy="12" r="4" />
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+      </symbol>
+      <symbol
+        id="i-download"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" x2="12" y1="15" y2="3" />
+      </symbol>
+      <symbol
+        id="i-github"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+        />
+        <path d="M9 18c-4.51 2-5-2-7-2" />
+      </symbol>
+      <symbol
+        id="i-linkedin"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+        />
+        <rect width="4" height="12" x="2" y="9" />
+        <circle cx="4" cy="4" r="2" />
+      </symbol>
+      <symbol
+        id="i-mail"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-react" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"
+        />
+      </symbol>
+      <symbol id="i-nodedotjs" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"
+        />
+      </symbol>
+      <symbol id="i-fastapi" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"
+        />
+      </symbol>
+      <symbol
+        id="i-gauge"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12 14 4-4" />
+        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+      </symbol>
+      <symbol
+        id="i-users"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol
+        id="i-building-2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+        <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+        <path d="M10 6h4" />
+        <path d="M10 10h4" />
+        <path d="M10 14h4" />
+        <path d="M10 18h4" />
+      </symbol>
+      <symbol
+        id="i-book-open"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 7v14" />
+        <path
+          d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+        />
+      </symbol>
+      <symbol
+        id="i-timer"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="10" x2="14" y1="2" y2="2" />
+        <line x1="12" x2="15" y1="14" y2="11" />
+        <circle cx="12" cy="14" r="8" />
+      </symbol>
+      <symbol
+        id="i-layers"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+        />
+        <path
+          d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+        />
+        <path
+          d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+        />
+      </symbol>
+      <symbol
+        id="i-blocks"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="7" height="7" x="14" y="3" rx="1" />
+        <path
+          d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"
+        />
+      </symbol>
+      <symbol
+        id="i-server"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+        <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+        <line x1="6" x2="6.01" y1="6" y2="6" />
+        <line x1="6" x2="6.01" y1="18" y2="18" />
+      </symbol>
+      <symbol
+        id="i-brain-circuit"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"
+        />
+        <path d="M9 13a4.5 4.5 0 0 0 3-4" />
+        <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
+        <path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
+        <path d="M6 18a4 4 0 0 1-1.967-.516" />
+        <path d="M12 13h4" />
+        <path d="M12 18h6a2 2 0 0 1 2 2v1" />
+        <path d="M12 8h8" />
+        <path d="M16 8V5a2 2 0 0 1 2-2" />
+        <circle cx="16" cy="13" r=".5" />
+        <circle cx="18" cy="3" r=".5" />
+        <circle cx="20" cy="21" r=".5" />
+        <circle cx="20" cy="8" r=".5" />
+      </symbol>
+      <symbol
+        id="i-monitor"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="20" height="14" x="2" y="3" rx="2" />
+        <line x1="8" x2="16" y1="21" y2="21" />
+        <line x1="12" x2="12" y1="17" y2="21" />
+      </symbol>
+      <symbol
+        id="i-database"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+        <path d="M3 12A9 3 0 0 0 21 12" />
+      </symbol>
+      <symbol
+        id="i-cloud"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+      </symbol>
+      <symbol
+        id="i-flask-conical"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+        />
+        <path d="M6.453 15h11.094" />
+        <path d="M8.5 2h7" />
+      </symbol>
+      <symbol
+        id="i-network"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="16" y="16" width="6" height="6" rx="1" />
+        <rect x="2" y="16" width="6" height="6" rx="1" />
+        <rect x="9" y="2" width="6" height="6" rx="1" />
+        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+        <path d="M12 12V8" />
+      </symbol>
+      <symbol
+        id="i-heart-pulse"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+        />
+        <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+      </symbol>
+      <symbol
+        id="i-book-open-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 21V7" />
+        <path d="m16 12 2 2 4-4" />
+        <path
+          d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3"
+        />
+      </symbol>
+      <symbol
+        id="i-languages"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m5 8 6 6" />
+        <path d="m4 14 6-6 2-3" />
+        <path d="M2 5h12" />
+        <path d="M7 2h1" />
+        <path d="m22 22-5-10-5 10" />
+        <path d="M14 18h6" />
+      </symbol>
+      <symbol
+        id="i-shopping-cart"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="8" cy="21" r="1" />
+        <circle cx="19" cy="21" r="1" />
+        <path
+          d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+        />
+      </symbol>
+      <symbol
+        id="i-qr-code"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="5" height="5" x="3" y="3" rx="1" />
+        <rect width="5" height="5" x="16" y="3" rx="1" />
+        <rect width="5" height="5" x="3" y="16" rx="1" />
+        <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+        <path d="M21 21v.01" />
+        <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+        <path d="M3 12h.01" />
+        <path d="M12 3h.01" />
+        <path d="M12 16v.01" />
+        <path d="M16 12h1" />
+        <path d="M21 12v.01" />
+        <path d="M12 21v-1" />
+      </symbol>
+      <symbol
+        id="i-receipt-text"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"
+        />
+        <path d="M14 8H8" />
+        <path d="M16 12H8" />
+        <path d="M13 16H8" />
+      </symbol>
+      <symbol
+        id="i-graduation-cap"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+        />
+        <path d="M22 10v6" />
+        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+      </symbol>
+      <symbol
+        id="i-arrow-up"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m5 12 7-7 7 7" />
+        <path d="M12 19V5" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="#home"
+          ><svg aria-hidden="true"><use href="#i-code-xml" /></svg> vipin<span
+            >.dev</span
+          ></a
+        >
+        <nav id="nav" aria-label="Main">
+          <a href="#home" aria-current="location">Home</a
+          ><a href="#about">About</a><a href="#skills">Skills</a
+          ><a href="#experience">Experience</a><a href="#projects">Projects</a
+          ><a href="#contact">Contact</a>
+        </nav>
+        <div class="row">
+          <button
+            class="round"
+            id="theme"
+            aria-label="Dark mode"
+            aria-pressed="false"
+          >
+            <svg aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg aria-hidden="true"><use href="#i-sun" /></svg></button
+          ><button
+            class="round"
+            id="menu"
+            aria-label="Navigation menu"
+            aria-controls="nav"
+            aria-expanded="false"
+          >
+            <svg aria-hidden="true"><use href="#i-menu" /></svg>
+            <svg aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="progress"></div>
+    </header>
+    <main id="main">
+      <section id="home" aria-label="Personal profile">
+        <div class="wrap grid">
+          <div>
+            <div class="hello">Hi, I’m <span aria-hidden="true">👋</span></div>
+            <h1>Vipin Kumar Singh<span class="accent">.</span></h1>
+            <p class="role">Full-Stack Software Engineer</p>
+            <p class="intro">
+              I build scalable web applications, backend services, and
+              AI‑powered products with React, Node.js, and Python.
+            </p>
+            <div class="row meta">
+              <span class="row"
+                ><svg aria-hidden="true"><use href="#i-map-pin" /></svg> Noida,
+                India</span
+              ><span class="row"
+                ><svg aria-hidden="true">
+                  <use href="#i-briefcase-business" />
+                </svg>
+                3+ years of experience</span
+              >
+            </div>
+            <div class="row actions">
+              <a class="btn primary" href="#projects"
+                >Explore My Work
+                <svg aria-hidden="true">
+                  <use href="#i-arrow-up-right" /></svg></a
+              ><button class="btn save">
+                <svg aria-hidden="true"><use href="#i-contact-round" /></svg>
+                Save My Contact
+              </button>
+            </div>
+            <div class="row secondary">
+              <a
+                class="resume"
+                href="Vipin_Kumar_Singh_Resume.pdf"
+                download="Vipin_Kumar_Singh_Resume.pdf"
+                ><svg aria-hidden="true"><use href="#i-download" /></svg>
+                Download Resume</a
+              >
+              <div class="social">
+                <a aria-label="GitHub" href="https://github.com/vipinks99"
+                  ><svg aria-hidden="true"><use href="#i-github" /></svg></a
+                ><a
+                  aria-label="LinkedIn"
+                  href="https://www.linkedin.com/in/vipin-kumar-singh-a827581b9/"
+                  ><svg aria-hidden="true"><use href="#i-linkedin" /></svg></a
+                ><a
+                  aria-label="Email"
+                  href="mailto:contact.vipinkumarsingh@gmail.com"
+                  ><svg aria-hidden="true"><use href="#i-mail" /></svg
+                ></a>
+              </div>
+            </div>
+          </div>
+          <div class="art">
+            <div class="sphere" hidden aria-hidden="true">VKS</div>
+            <img
+              src="vipin%20profile.webp"
+              alt="Vipin Kumar Singh in a tan jacket"
+              width="475"
+              height="525"
+              fetchpriority="high"
+            />
+            <div class="pill react">
+              <svg aria-hidden="true"><use href="#i-react" /></svg>
+              <span>React.js</span>
+            </div>
+            <div class="pill node">
+              <svg aria-hidden="true"><use href="#i-nodedotjs" /></svg>
+              <span>Node.js</span>
+            </div>
+            <div class="pill fast">
+              <svg aria-hidden="true"><use href="#i-fastapi" /></svg>
+              <span>FastAPI</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="wrap">
+        <section aria-label="Professional highlights" class="stats grid">
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-briefcase-business" /></svg>
+            </div>
+            <p><strong>3+ years</strong>Professional experience</p>
+          </article>
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-gauge" /></svg>
+            </div>
+            <p><strong>35%</strong>Faster marketplace page loads</p>
+          </article>
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-users" /></svg>
+            </div>
+            <p><strong>1,000+</strong>Medical application users</p>
+          </article>
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-building-2" /></svg>
+            </div>
+            <p><strong>200+</strong>Enterprise clients on the B2B portal</p>
+          </article>
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-book-open" /></svg>
+            </div>
+            <p><strong>40%</strong>Less time finding training content</p>
+          </article>
+          <article class="card stat">
+            <div>
+              <svg aria-hidden="true"><use href="#i-timer" /></svg>
+            </div>
+            <p><strong>50%</strong>Less manual work on B2B orders</p>
+          </article>
+        </section>
+        <section id="about">
+          <div class="tag">About me</div>
+          <h2>How I work</h2>
+          <div class="grid">
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-layers" /></svg>
+              <h3>Full-stack development</h3>
+              <p>
+                I work across the stack, from responsive React interfaces to
+                REST APIs and cloud deployments on AWS.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-blocks" /></svg>
+              <h3>Engineering approach</h3>
+              <p>
+                I build reusable components and automate regression tests with
+                Playwright and Selenium.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-server" /></svg>
+              <h3>Backend architecture</h3>
+              <p>
+                I separate API routes, business logic and data access in Node.js
+                services backed by PostgreSQL.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-brain-circuit" /></svg>
+              <h3>Applied AI</h3>
+              <p>
+                I’ve used retrieval-augmented generation to convert lab results
+                into structured reports and Claude to generate courses.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-briefcase-business" /></svg>
+              <h3>3+ years in software</h3>
+              <p>
+                My work spans corporate purchasing, multilingual commerce,
+                healthcare and training.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-map-pin" /></svg>
+              <h3>Noida, India</h3>
+              <p>
+                Based in Uttar Pradesh, I’ve worked with international clients,
+                including a Japanese e-commerce client.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section id="skills">
+          <div class="tag">Skills</div>
+          <h2>Core technical expertise</h2>
+          <div class="grid">
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-react" /></svg>
+              <h3>React.js</h3>
+              <b class="accent">Frontend Engineering</b>
+              <p>
+                Responsive web applications built from reusable UI components
+                with shared state.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-nodedotjs" /></svg>
+              <h3>Node.js</h3>
+              <b class="accent">Backend Engineering</b>
+              <p>
+                Scalable services and layered REST APIs that connect web clients
+                to databases and storage.
+              </p>
+            </article>
+            <article class="card">
+              <svg aria-hidden="true"><use href="#i-fastapi" /></svg>
+              <h3>FastAPI</h3>
+              <b class="accent">Python and AI Engineering</b>
+              <p>
+                Python services that integrate language models and document
+                retrieval into applications.
+              </p>
+            </article>
+          </div>
+          <h2 class="stack">Technical toolkit</h2>
+          <div class="grid" id="catalog">
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-code-xml" /></svg>
+                Programming languages
+              </h3>
+              <div class="badges">
+                <span>JavaScript</span><span>TypeScript</span><span>Python</span
+                ><span>SQL</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-monitor" /></svg> Frontend
+                development
+              </h3>
+              <div class="badges">
+                <span>React.js</span><span>Next.js</span
+                ><span>Redux Toolkit</span><span>Material UI</span
+                ><span>Tailwind CSS</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-server" /></svg> Backend
+                development
+              </h3>
+              <div class="badges">
+                <span>Node.js</span><span>Express.js</span><span>NestJS</span
+                ><span>FastAPI</span><span>REST APIs</span><span>Socket.IO</span
+                ><span>Kafka</span><span>TypeORM</span><span>JWT</span
+                ><span>RBAC</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-database" /></svg>
+                Databases
+              </h3>
+              <div class="badges">
+                <span>PostgreSQL</span><span>MySQL</span><span>MongoDB</span
+                ><span>Redis</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-cloud" /></svg> Cloud and
+                DevOps
+              </h3>
+              <div class="badges">
+                <span>AWS EC2</span><span>AWS S3</span><span>AWS Lambda</span
+                ><span>Docker</span><span>Kubernetes</span><span>CI/CD</span
+                ><span>Nginx</span><span>Linux</span><span>Git</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-brain-circuit" /></svg>
+                Artificial intelligence
+              </h3>
+              <div class="badges">
+                <span>OpenAI API</span><span>Claude API</span
+                ><span>Retrieval-Augmented Generation</span
+                ><span>Claude Code</span><span>Cursor</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-flask-conical" /></svg>
+                Testing
+              </h3>
+              <div class="badges">
+                <span>Jest</span><span>Vitest</span><span>Selenium</span
+                ><span>Playwright</span>
+              </div>
+            </article>
+            <article class="card">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-network" /></svg> Software
+                architecture
+              </h3>
+              <div class="badges">
+                <span>System Design</span><span>Microservices</span
+                ><span>Event-Driven Architecture</span><span>Agile</span>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section id="experience">
+          <div class="tag">Career</div>
+          <h2>Professional experience</h2>
+          <div id="jobs" class="grid">
+            <article class="card">
+              <small>November 2024 – Present · Noida, Uttar Pradesh</small>
+              <h3>Software Engineer</h3>
+              <b class="accent">EV Software Solution</b>
+              <ul>
+                <li>
+                  Improved page load performance by 35% on a multilingual
+                  marketplace for a Japanese client.
+                </li>
+                <li>
+                  Built a medical application’s React UI, FastAPI core, Node.js
+                  backend for the frontend and AI reporting pipeline. The UI
+                  launched with zero critical post-launch bugs.
+                </li>
+                <li>
+                  Led an AI training platform that reduced content discovery
+                  time by 40%. Built a layered REST API with optimized database
+                  queries and S3 storage.
+                </li>
+                <li>
+                  Automated regression tests and deployed a Dockerized backend
+                  to AWS EC2 behind Nginx using CI/CD.
+                </li>
+              </ul>
+              <div class="badges">
+                <span>React.js</span><span>FastAPI</span><span>Node.js</span
+                ><span>OpenAI</span><span>Claude API</span
+                ><span>Express.js</span><span>TypeORM</span
+                ><span>PostgreSQL</span><span>Docker</span><span>AWS</span
+                ><span>Selenium</span><span>Playwright</span>
+              </div>
+            </article>
+            <article class="card">
+              <small>May 2023 – August 2024 · Gurugram, Haryana</small>
+              <h3>Software Engineer</h3>
+              <b class="accent">Nutritap Technologies Pvt. Ltd.</b>
+              <ul>
+                <li>
+                  Shipped a B2B portal for 200+ corporate clients, cutting
+                  manual order effort by 50%.
+                </li>
+                <li>
+                  Built 10+ reusable components that improved development speed
+                  by 30%.
+                </li>
+                <li>
+                  Integrated warehouse APIs for live synchronization across
+                  devices.
+                </li>
+              </ul>
+              <div class="badges">
+                <span>React.js</span><span>Redux</span><span>REST APIs</span>
+              </div>
+            </article>
+            <article class="card">
+              <small>November 2022 – April 2023 · Gurugram, Haryana</small>
+              <h3>Software Engineer Intern</h3>
+              <b class="accent">Nutritap Technologies Pvt. Ltd.</b>
+              <ul>
+                <li>
+                  Built an internal operations dashboard that reduced reporting
+                  time by 25%.
+                </li>
+                <li>
+                  Developed 15+ responsive, cross-browser components reused
+                  across products.
+                </li>
+              </ul>
+              <div class="badges"><span>React.js</span></div>
+            </article>
+          </div>
+        </section>
+        <section id="projects">
+          <div class="tag">Selected work</div>
+          <h2>Featured projects</h2>
+          <div class="row filters" role="group" aria-label="Filter projects">
+            <button class="btn filter" aria-pressed="true" data-type="All">
+              All Projects
+            </button>
+            <button
+              class="btn filter"
+              aria-pressed="false"
+              data-type="Professional"
+            >
+              Professional Projects
+            </button>
+            <button
+              class="btn filter"
+              aria-pressed="false"
+              data-type="Personal"
+            >
+              Personal Projects
+            </button>
+          </div>
+          <div id="work" class="grid">
+            <article class="card" data-type="Professional">
+              <svg aria-hidden="true"><use href="#i-heart-pulse" /></svg
+              ><small>Professional Project</small>
+              <h3>AI-Powered Medical Application</h3>
+              <p>
+                A healthcare application serving 1,000+ users with AI-assisted
+                reports.
+              </p>
+              <div class="badges">
+                <span>React.js</span><span>FastAPI</span><span>Node.js</span
+                ><span>OpenAI API</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  A Node.js backend connects the React interface to a FastAPI
+                  service. A RAG pipeline turns lab results into SOAP reports,
+                  and OpenAI powers the AI Doctor assistant.
+                </p>
+              </details>
+            </article>
+            <article class="card" data-type="Professional">
+              <svg aria-hidden="true"><use href="#i-book-open-check" /></svg
+              ><small>Professional Project</small>
+              <h3>AI-Powered Training Platform</h3>
+              <p>
+                AI-assisted course generation cut content discovery time by 40%.
+              </p>
+              <div class="badges">
+                <span>Claude API</span><span>Express.js</span
+                ><span>PostgreSQL</span><span>AWS S3</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  Claude generates course material. A layered REST API uses
+                  TypeORM for database queries and S3 for file storage.
+                </p>
+              </details>
+            </article>
+            <article class="card" data-type="Professional">
+              <svg aria-hidden="true"><use href="#i-languages" /></svg
+              ><small>Professional Project</small>
+              <h3>Multilingual E-commerce Marketplace</h3>
+              <p>
+                An online marketplace for a Japanese client with 35% faster page
+                loads.
+              </p>
+              <div class="badges">
+                <span>Web performance</span><span>Localization</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  I developed multilingual shopping flows and optimized page
+                  loading across the marketplace.
+                </p>
+              </details>
+            </article>
+            <article class="card" data-type="Professional">
+              <svg aria-hidden="true"><use href="#i-shopping-cart" /></svg
+              ><small>Professional Project</small>
+              <h3>B2B Ordering Portal</h3>
+              <p>A corporate supplies portal for 200+ enterprise clients.</p>
+              <div class="badges">
+                <span>React.js</span><span>Redux</span><span>REST APIs</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  Reusable components and live warehouse data synchronization
+                  supported ordering across devices and reduced manual effort by
+                  50%.
+                </p>
+              </details>
+            </article>
+            <article class="card" data-type="Personal">
+              <svg aria-hidden="true"><use href="#i-qr-code" /></svg
+              ><small>Personal Project</small>
+              <h3>Token Booking Platform</h3>
+              <p>
+                Real-time appointment booking for businesses with multiple
+                branches.
+              </p>
+              <div class="badges">
+                <span>Next.js</span><span>NestJS</span><span>PostgreSQL</span
+                ><span>Socket.IO</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  The multi-tenant SaaS includes live token updates, an
+                  administrative dashboard, payments and QR check-in.
+                </p>
+              </details>
+            </article>
+            <article class="card" data-type="Personal">
+              <svg aria-hidden="true"><use href="#i-receipt-text" /></svg
+              ><small>Personal Project</small>
+              <h3>Billing Software</h3>
+              <p>
+                GST-compliant billing for a mechanical firm, on the web and
+                mobile.
+              </p>
+              <div class="badges">
+                <span>Next.js</span><span>Node.js</span><span>PostgreSQL</span
+                ><span>Capacitor</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <p>
+                  Staff can prepare quotations, issue invoices and generate
+                  e-way bills. Role-based authorization controls access to
+                  billing functions.
+                </p>
+              </details>
+            </article>
+          </div>
+        </section>
+        <section>
+          <div class="tag">Education</div>
+          <h2>Bachelor of Technology</h2>
+          <article class="card">
+            <svg aria-hidden="true"><use href="#i-graduation-cap" /></svg>
+            <h3>Information Technology</h3>
+            <p>Dr. APJ Abdul Kalam Technical University</p>
+            <small
+              >August 2019 – December 2023 · Ghaziabad, Uttar Pradesh</small
+            >
+          </article>
+        </section>
+        <section id="contact">
+          <div class="tag">Contact</div>
+          <h2>Let’s connect</h2>
+          <article class="card">
+            <h3>Vipin Kumar Singh</h3>
+            <p>Full-Stack Software Engineer · Noida, India</p>
+            <div class="row">
+              <a class="accent" href="mailto:contact.vipinkumarsingh@gmail.com"
+                >contact.vipinkumarsingh@gmail.com</a
+              ><a class="row" href="https://github.com/vipinks99"
+                ><svg aria-hidden="true"><use href="#i-github" /></svg>
+                GitHub</a
+              ><a
+                class="row"
+                href="https://www.linkedin.com/in/vipin-kumar-singh-a827581b9/"
+                ><svg aria-hidden="true"><use href="#i-linkedin" /></svg>
+                LinkedIn</a
+              >
+            </div>
+            <div class="row actions">
+              <button class="btn primary save">
+                <svg aria-hidden="true"><use href="#i-contact-round" /></svg>
+                Save My Contact
+              </button>
+              <a
+                class="btn resume"
+                href="Vipin_Kumar_Singh_Resume.pdf"
+                download="Vipin_Kumar_Singh_Resume.pdf"
+                ><svg aria-hidden="true"><use href="#i-download" /></svg>
+                Download Resume</a
+              >
+            </div>
+            <small
+              >Open the downloaded .vcf file in your contacts app to import my
+              details.</small
+            >
+          </article>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">© 2026 Vipin Kumar Singh</footer>
+    <a id="top" class="round" href="#home" aria-label="Back to top" hidden
+      ><svg aria-hidden="true"><use href="#i-arrow-up" /></svg
+    ></a>
+    <div role="status" id="feedback"></div>
+    <script>
+      // Follow the OS until the visitor makes an explicit choice.
+      theme();
+      systemTheme.addEventListener("change", theme);
+      $("#theme").onclick = () => {
+        choice =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("theme", choice);
+        } catch {}
+        theme();
+      };
+      const portrait = $(".art img");
+      function fallback() {
+        portrait.hidden = true;
+        $(".sphere").hidden = false;
+      }
+      portrait.onerror = fallback;
+      if (portrait.complete && !portrait.naturalWidth) fallback();
+      if (location.protocol.startsWith("http")) {
+        fetch($(".resume").href, { method: "HEAD" })
+          .then((response) => {
+            if (
+              response.status === 404 ||
+              response.status === 410 ||
+              response.headers.get("content-type")?.includes("text/html")
+            )
+              all(".resume").forEach((a) => (a.hidden = true));
+          })
+          .catch(() => {});
+      }
+
+      // Mobile menu and section tracking
+      const menu = $("#menu"),
+        nav = $("#nav"),
+        links = all("nav a");
+      function showMenu(open) {
+        menu.setAttribute("aria-expanded", open);
+        nav.classList.toggle("open", open);
+        if (open) links[0].focus();
+      }
+      menu.onclick = () => showMenu(!nav.classList.contains("open"));
+      document.addEventListener("focusin", (event) => {
+        if (!nav.contains(event.target) && event.target !== menu)
+          showMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && nav.classList.contains("open")) {
+          showMenu(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!menu.contains(event.target)) showMenu(false);
+      });
+      matchMedia("(min-width:900px)").addEventListener("change", () =>
+        showMenu(false),
+      );
+      const sections = links.map((a) => $(a.hash));
+      let current,
+        queued = false;
+      function updateScroll() {
+        queued = false;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, max)));
+        $("#progress").style.transform = "scaleX(" + progress + ")";
+        $("#top").hidden = scrollY < 500;
+        const active =
+          progress >= 0.999
+            ? links.length - 1
+            : Math.max(
+                0,
+                sections.findLastIndex(
+                  (s) => s.getBoundingClientRect().top < innerHeight * 0.32,
+                ),
+              );
+        if (current !== active) {
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          links[active].setAttribute("aria-current", "location");
+          current = active;
+        }
+      }
+      function scheduleScroll() {
+        if (!queued) requestAnimationFrame(updateScroll);
+        queued = true;
+      }
+      addEventListener("scroll", scheduleScroll, { passive: true });
+      addEventListener("resize", scheduleScroll);
+      updateScroll();
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries)
+            if (entry.isIntersecting) {
+              entry.target.classList.add("reveal");
+              observer.unobserve(entry.target);
+            }
+        });
+        all(".card").forEach((card) => observer.observe(card));
+      }
+
+      // Native details handle expansion and keyboard interaction.
+      const filters = all(".filter");
+      filters.forEach(
+        (button) =>
+          (button.onclick = () => {
+            filters.forEach((item) =>
+              item.setAttribute("aria-pressed", item === button),
+            );
+            const type = button.dataset.type;
+            all("#work article").forEach((project) => {
+              project.hidden = type !== "All" && project.dataset.type !== type;
+            });
+            scheduleScroll();
+          }),
+      );
+      document.addEventListener("toggle", scheduleScroll, true);
+
+      // Generate a UTF-8 vCard without transmitting visitor data.
+      function escapeField(value) {
+        return value
+          .replace(/\\/g, "\\\\")
+          .replace(/\r\n?|\n/g, "\\n")
+          .replace(/[,;]/g, "\\$&");
+      }
+      function contactFile() {
+        const [github, linkedin, email] = all(".social a");
+        const name = ["Singh", "Vipin", "Kumar", "", ""];
+        const fields = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          "N:" + name.map(escapeField).join(";"),
+          "FN:" + escapeField($("#contact h3").textContent.trim()),
+          "TITLE:" + escapeField($(".role").textContent.trim()),
+          "EMAIL;TYPE=INTERNET:" + escapeField(email.href.slice(7)),
+          "ADR:;;;Noida;;;India",
+          "URL:" + linkedin.href,
+          "URL:" + github.href,
+          "END:VCARD",
+          "",
+        ];
+        return new Blob([fields.join("\r\n")], {
+          type: "text/vcard;charset=utf-8",
+        });
+      }
+      let feedbackTimer;
+      function notify(message) {
+        clearTimeout(feedbackTimer);
+        $("#feedback").textContent = message;
+        feedbackTimer = setTimeout(
+          () => ($("#feedback").textContent = ""),
+          5000,
+        );
+      }
+      const saveButtons = all(".save");
+      function saveContact() {
+        const link = document.createElement("a");
+        try {
+          if (!("download" in link)) throw Error();
+          const url = URL.createObjectURL(contactFile());
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          link.href = url;
+          link.download = "Vipin_Kumar_Singh.vcf";
+          document.body.append(link);
+          link.click();
+          saveButtons.forEach((b) => (b.disabled = true));
+          setTimeout(
+            () => saveButtons.forEach((b) => (b.disabled = false)),
+            1200,
+          );
+          notify(
+            "Download requested. Open the .vcf file to import my contact.",
+          );
+        } catch {
+          notify(
+            "Contact download unavailable. Use the email and profiles under Contact.",
+          );
+        } finally {
+          link.remove();
+        }
+      }
+      saveButtons.forEach((button) => (button.onclick = saveContact));
+    </script>
+  </body>
+</html>
