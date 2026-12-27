@@ -3761,7 +3761,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
         }
 
-        // Effects are built in code; only Santa's voice comes from files.
+        // Most effects are built in code; Santa's voice and the crack are files.
         let audio;
         function speaker() {
           // Browsers only allow sound after the visitor has clicked or typed.
@@ -3839,7 +3839,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             tone("triangle", base * step, base * step, level * 0.16, 0.04 + i * 0.05, 0.3),
           );
         }
-        // Santa's recorded lines, loaded only while he is on the page.
+        // Santa's sound files, loaded only while he is on the page.
         const clips = {};
         let playing;
         function loadClip(name) {
@@ -4178,7 +4178,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         // A click in front of the reindeer makes them crash: Santa flies off,
         // gets angry, throws a gift that explodes, and climbs back in.
         function createSanta() {
-          const LENGTH = { crash: 0.95, angry: 3.1, throw: 0.85, calm: 0.9, back: 0.95, cheer: 3.4 };
+          const LENGTH = { crash: 0.95, hurt: 0.5, angry: 3.1, throw: 0.85, calm: 0.9, back: 0.95, cheer: 3.4 };
           const cards = all(".card");
           const cap = new Image();
           cap.src =
@@ -4203,6 +4203,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           let stars = [];
           let scrolled = scrollY;
           let cursor = "";
+          loadClip("bone-crack.mp3");
           loadClip("santa-happy.mp3");
           loadClip("santa-angry.mp3");
           // Backup voices load in the background, so ask for them early.
@@ -4269,8 +4270,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
           function next() {
             if (state === "crash") {
+              // He hits the ground: a crack first, then the shouting.
+              speak("bone-crack.mp3", () => thud(0.9, 2200, 0.2));
+              enter("hurt");
+            } else if (state === "hurt") {
               speak("santa-angry.mp3", () =>
-                say("Hey! Watch where you are going!", 0.1, 1.15, growl),
+                say("Are you out of your mind?", 0.1, 1.15, growl),
               );
               enter("angry");
             } else if (state === "angry") {
@@ -4491,7 +4496,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             else emoji("🎅", santa.x, santa.y, size * 0.85, turn);
             emoji("🛷", x + long, path(long) + size * 0.2, size * 1.15);
 
-            if (state === "angry") drawBubble("Hey! Watch out! 😤", santa, "#c4202f");
+            if (state === "angry") drawBubble("Are you out of your mind?! 😤", santa, "#c4202f");
             if (state === "throw") {
               const parcel = jump(santa, middle(), k, height * 0.16);
               emoji("🎁", parcel.x, parcel.y, size * (0.6 + k * 1.6), k * TAU * 2);
