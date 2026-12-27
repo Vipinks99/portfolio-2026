@@ -222,7 +222,9 @@
         position: sticky;
         top: 0;
         z-index: 5;
+        background: var(--bg);
         background: color-mix(in srgb, var(--bg) 85%, transparent);
+        -webkit-backdrop-filter: blur(18px);
         backdrop-filter: blur(18px);
         border-bottom: 1px solid var(--line);
       }
@@ -309,6 +311,7 @@
             transparent 155%
           ),
           radial-gradient(ellipse at 0 5%, var(--tint), transparent 48%);
+        -webkit-mask-image: linear-gradient(black 85%, transparent);
         mask-image: linear-gradient(black 85%, transparent);
       }
       #home .wrap {
@@ -341,6 +344,7 @@
         font-weight: 670;
         line-height: 1.25;
         background: linear-gradient(100deg, var(--accent), #4962d9);
+        -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
       }
@@ -400,6 +404,7 @@
         inset: -5%;
         background: radial-gradient(#9070df66 1px, transparent 1.4px)
           center/20px 20px;
+        -webkit-mask-image: radial-gradient(ellipse, black 44%, transparent 74%);
         mask-image: radial-gradient(ellipse, black 44%, transparent 74%);
       }
       .sphere {
@@ -721,6 +726,29 @@
           color-mix(in srgb, var(--accent) 72%, var(--ink))
         );
       }
+      /* Safari before 16.2 has no color-mix(). */
+      @supports not (color: color-mix(in srgb, red, blue)) {
+        [data-season] {
+          --tint: #f5f2f7;
+          --wash: #f0ebf4;
+        }
+        [data-season][data-theme="dark"] {
+          --tint: #17151f;
+          --wash: #1e1a28;
+        }
+        [data-season] .role {
+          background-image: linear-gradient(var(--accent), var(--accent));
+        }
+        [data-season] .primary {
+          box-shadow: none;
+        }
+        header {
+          background: var(--bg);
+        }
+        dialog#newyear {
+          background: var(--surface);
+        }
+      }
       .greeting {
         display: inline-block;
         margin-bottom: 18px;
@@ -763,6 +791,12 @@
           #ffb93b77 0deg 7deg,
           transparent 10deg 20deg
         );
+        -webkit-mask-image: radial-gradient(
+          closest-side,
+          transparent 44%,
+          black 46%,
+          transparent
+        );
         mask-image: radial-gradient(
           closest-side,
           transparent 44%,
@@ -782,6 +816,11 @@
       .moon.crescent {
         box-shadow: none;
         background: #f7c948;
+        -webkit-mask-image: radial-gradient(
+          circle at 72% 36%,
+          transparent 47%,
+          black 48%
+        );
         mask-image: radial-gradient(
           circle at 72% 36%,
           transparent 47%,
@@ -793,6 +832,9 @@
         inset: auto 0 0;
         height: 84px;
         background: linear-gradient(#41b6e6aa, #1f8fd066);
+        -webkit-mask:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84' preserveAspectRatio='none'%3E%3Cpath d='M0 9Q30 -7 60 9T120 9V84H0Z'/%3E%3C/svg%3E")
+          0 0/120px 84px repeat-x;
         mask:
           url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84' preserveAspectRatio='none'%3E%3Cpath d='M0 9Q30 -7 60 9T120 9V84H0Z'/%3E%3C/svg%3E")
           0 0/120px 84px repeat-x;
@@ -810,6 +852,7 @@
       }
       @keyframes waves {
         to {
+          -webkit-mask-position: 120px 0;
           mask-position: 120px 0;
         }
       }
@@ -1047,6 +1090,7 @@
         min-width: 0;
       }
       nav.open {
+        max-height: calc(100vh - 78px);
         max-height: calc(100dvh - 78px);
         overflow: auto;
       }
@@ -1110,7 +1154,7 @@
           margin: 22px auto 0;
         }
         /* The seasonal greeting takes a row above the photo. */
-        #home .wrap:has(.greeting) .art {
+        #home .wrap.greeted .art {
           grid-row: 5;
         }
         .intro {
@@ -2395,9 +2439,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             ? links.length - 1
             : Math.max(
                 0,
-                sections.findLastIndex(
+                // The last section reached; findLastIndex needs Safari 15.4.
+                sections.filter(
                   (s) => s.getBoundingClientRect().top < innerHeight * 0.32,
-                ),
+                ).length - 1,
               );
         if (current !== active) {
           links.forEach((a) => a.removeAttribute("aria-current"));
@@ -2650,6 +2695,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         2034: [11, 10],
         2035: [10, 30],
       };
+      // Lunar New Year; browsers' own calendars disagree by a day in some years.
+      const LUNAR = {
+        2026: [2, 17],
+        2027: [2, 6],
+        2028: [1, 26],
+        2029: [2, 13],
+        2030: [2, 3],
+        2031: [1, 23],
+        2032: [2, 11],
+        2033: [1, 31],
+        2034: [2, 19],
+        2035: [2, 8],
+      };
       function seasonFor(now) {
         const year = now.getFullYear();
         const month = now.getMonth() + 1;
@@ -2704,7 +2762,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (near("islamic-umalqura", "10", 1, 0, 2)) return found("eid");
         // Carnival can overlap the 15-day Lunar New Year: the eve and first
         // days belong to Lunar New Year, then Carnival takes its own days.
-        const lunar = (last) => month < 4 && near("chinese", "1", 1, -1, last);
+        const lunar = (last) => {
+          if (!LUNAR[year]) return month < 4 && near("chinese", "1", 1, -1, last);
+          const days = daysFrom(at(...LUNAR[year]));
+          return days >= -1 && days <= last;
+        };
         if (lunar(1)) return found("lunar");
         const beforeEaster = daysFrom(easter());
         if (beforeEaster >= -51 && beforeEaster <= -47) return found("carnival");
@@ -2940,6 +3002,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           badge.className = "greeting";
           badge.textContent = greeting || theme.greeting;
           $(".hello").before(badge);
+          badge.closest(".wrap").classList.add("greeted");
         }
         if (theme.sky) {
           const sky = document.createElement("div");
@@ -2953,7 +3016,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           $("#home").append(sky);
         }
         if (theme.cap) addCap();
-        if (theme.countdown) addCountdown();
+        // The countdown needs <dialog>, which older browsers lack.
+        if (theme.countdown && window.HTMLDialogElement) addCountdown();
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const canvas = document.createElement("canvas");
@@ -4361,8 +4425,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           document.addEventListener("pointerdown", (event) => {
             pressed = { x: event.clientX, y: event.clientY };
           });
-          document.addEventListener("click", (event) => {
-            if (event.target.closest?.("a, button, summary")) return;
+          // iPhones send no click for taps on plain page areas.
+          document.addEventListener("pointerup", (event) => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            if (event.target.closest?.("a, button, summary, dialog")) return;
             // Letting go of a snowball after a drag is a throw, not a click.
             const { clientX, clientY } = event;
             if (pressed && Math.hypot(clientX - pressed.x, clientY - pressed.y) > 10)
@@ -4637,8 +4703,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (theme.perch) layers.push(createPerch(theme.perch, theme.glow));
         if (theme.toys) {
           layers.push(createToys(theme.toys));
-          // Some browsers only unlock sound during a click itself.
-          document.addEventListener("click", speaker, { once: true });
+          // Safari only unlocks sound during the tap, click or key press itself.
+          for (const type of ["touchend", "click", "keydown"])
+            document.addEventListener(type, speaker, { once: true });
         }
         if (winter) layers.push(createSnow());
         if (theme.holi || theme.bursts) layers.push(drawColors);
