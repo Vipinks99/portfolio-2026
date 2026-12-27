@@ -3761,7 +3761,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
         }
 
-        // Sounds are built in code, so the page needs no audio files.
+        // Effects are built in code; only Santa's voice comes from files.
         let audio;
         function speaker() {
           // Browsers only allow sound after the visitor has clicked or typed.
@@ -3830,7 +3830,42 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           for (let i = 0; i < 9; i++)
             tone("sawtooth", 98 - i * 2, 70, 0.3, i * 0.075, 0.1, ["lowpass", 620, 2]);
         }
-        // The browser's own voice speaks; without one, only `fallback` plays.
+        // A gift bursting: a soft pop followed by a few bright notes.
+        function pop(level) {
+          thud(level, 1500, 0.16);
+          tone("sine", 420, 130, level * 0.5, 0, 0.12);
+          const base = pick([1318, 1480, 1568, 1760]);
+          [1, 1.25, 1.5, 2].forEach((step, i) =>
+            tone("triangle", base * step, base * step, level * 0.16, 0.04 + i * 0.05, 0.3),
+          );
+        }
+        // Santa's recorded lines, loaded only while he is on the page.
+        const clips = {};
+        let playing;
+        function loadClip(name) {
+          fetch(name)
+            .then((reply) => (reply.ok ? reply.arrayBuffer() : Promise.reject()))
+            .then((data) => {
+              const out = new OfflineAudioContext(1, 1, 44100);
+              return out.decodeAudioData(data);
+            })
+            .then((buffer) => (clips[name] = buffer))
+            .catch(() => {});
+        }
+        function speak(name, backup) {
+          const out = speaker();
+          if (out && clips[name]) {
+            playing?.stop();
+            playing = out.createBufferSource();
+            playing.buffer = clips[name];
+            playing.connect(out.destination);
+            playing.start();
+            return;
+          }
+          // Covers pages opened from disk, where fetch is not allowed.
+          new Audio(name).play().catch(backup);
+        }
+        // Backup: the browser's own voice, or `fallback` when it has none.
         function say(text, pitch, rate, fallback) {
           const speech = window.speechSynthesis;
           const voices = speech?.getVoices() || [];
@@ -4009,8 +4044,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               return leave(toy, 5);
             }
             const needles = ["#1f8f4a", "#2fbf65", "#14683a", "#ffd34d"];
-            if (toy.symbol === "🎁") sprinkle(toy.x, toy.y, PARTY, 90);
-            else sprinkle(toy.x, toy.y, needles, 36);
+            if (toy.symbol === "🎁") {
+              pop(0.5);
+              sprinkle(toy.x, toy.y, PARTY, 90);
+            } else sprinkle(toy.x, toy.y, needles, 36);
             leave(toy, 5);
           }
           function fall(toy, dt) {
@@ -4141,7 +4178,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         // A click in front of the reindeer makes them crash: Santa flies off,
         // gets angry, throws a gift that explodes, and climbs back in.
         function createSanta() {
-          const LENGTH = { crash: 0.95, angry: 2.4, throw: 0.85, calm: 0.9, back: 0.95, cheer: 2.6 };
+          const LENGTH = { crash: 0.95, angry: 3.1, throw: 0.85, calm: 0.9, back: 0.95, cheer: 3.4 };
           const cards = all(".card");
           const cap = new Image();
           cap.src =
@@ -4166,7 +4203,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           let stars = [];
           let scrolled = scrollY;
           let cursor = "";
-          // Voices load in the background, so ask for them early.
+          loadClip("santa-happy.mp3");
+          loadClip("santa-angry.mp3");
+          // Backup voices load in the background, so ask for them early.
           window.speechSynthesis?.getVoices();
 
           const path = (offset) =>
@@ -4223,16 +4262,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           });
           function cheer() {
             greeting = LENGTH.cheer;
-            say("Ho, ho, ho, ho, hooo! Merry Christmas!", 0.35, 0.85, hoHoHo);
+            speak("santa-happy.mp3", () =>
+              say("Ho, ho, ho, ho, hooo! Merry Christmas!", 0.35, 0.85, hoHoHo),
+            );
           }
 
           function next() {
             if (state === "crash") {
-              growl();
-              say("Hey! Watch where you are going!", 0.1, 1.15);
+              speak("santa-angry.mp3", () =>
+                say("Hey! Watch where you are going!", 0.1, 1.15, growl),
+              );
               enter("angry");
-            } else if (state === "angry") enter("throw");
-            else if (state === "throw") {
+            } else if (state === "angry") {
+              growl();
+              enter("throw");
+            } else if (state === "throw") {
               const { x: cx, y: cy } = middle();
               thud(0.8, 900, 0.7);
               ring(0.8);
@@ -4270,6 +4314,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                   ground = Math.min(ground, rect.top);
               }
               if (gift.vy > 0 && gift.y + 9 >= ground) {
+                pop(0.22);
                 sprinkle(gift.x, ground - 6, PARTY, 22, 260);
                 return false;
               }
@@ -4467,7 +4512,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (theme.garland) layers.push(createGarland(theme.garland));
         // Drawn before the snow, so decorations stand in it.
         if (theme.perch) layers.push(createPerch(theme.perch, theme.glow));
-        if (theme.toys) layers.push(createToys(theme.toys));
+        if (theme.toys) {
+          layers.push(createToys(theme.toys));
+          // Some browsers only unlock sound during a click itself.
+          document.addEventListener("click", speaker, { once: true });
+        }
         if (winter) layers.push(createSnow());
         if (theme.holi || theme.bursts) layers.push(drawColors);
         if (theme.confetti) layers.push(createConfetti(theme.confetti));
