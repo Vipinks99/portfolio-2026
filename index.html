@@ -794,14 +794,62 @@
           width: 118px;
         }
       }
-      /* Christmas cap: a sticky button that dresses the profile photo. */
-      #cap {
+      /* Sticky seasonal button: the Santa cap or the New Year message. */
+      #cap,
+      #party {
         position: fixed;
         bottom: 24px;
         left: 20px;
         z-index: 6;
         width: 60px;
         height: 60px;
+      }
+      #party {
+        font-size: 28px;
+      }
+      #newyear {
+        width: min(92%, 620px);
+        padding: 44px 24px 36px;
+        border: 1px solid var(--accent);
+        border-radius: 28px;
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
+        color: var(--ink);
+        text-align: center;
+        box-shadow: 0 0 90px color-mix(in srgb, var(--accent) 40%, transparent);
+      }
+      #newyear[open] {
+        animation: rise 0.5s;
+      }
+      #newyear::backdrop {
+        background: #05050d99;
+      }
+      #newyear h2 {
+        margin: 0 0 14px;
+        font-size: clamp(32px, 8vw, 58px);
+        color: var(--accent);
+      }
+      #newyear .btn {
+        margin-top: 28px;
+      }
+      .countdown {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .countdown span {
+        padding: 12px 4px;
+        border-radius: 16px;
+        background: var(--tint);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .countdown b {
+        display: block;
+        color: var(--ink);
+        font-size: clamp(28px, 8vw, 46px);
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
       }
       #cap svg {
         width: 42px;
@@ -2547,6 +2595,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           shells: ["", "#ffc93d", "#ff4f8b", "#3dbbff", "#9b5cff", "#2fd180"],
           confetti: ["#ffc93d", "#ff4f8b", "#3dbbff", "#9b5cff"],
           perch: ["🥂", "🎉", "🎆"],
+          countdown: true,
         },
       };
       // Lakshmi Puja dates as [month, day]; no browser calendar provides them.
@@ -2720,6 +2769,76 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         };
       }
 
+      // Counts down to midnight on January 1, then turns into the greeting.
+      function addCountdown() {
+        const opened = new Date();
+        const year = opened.getFullYear() + (opened.getMonth() === 11 ? 1 : 0);
+        const midnight = new Date(year, 0, 1);
+        const button = document.createElement("button");
+        button.id = "party";
+        button.type = "button";
+        button.className = "round";
+        button.textContent = "🎉";
+        button.setAttribute("aria-label", "Show the New Year message");
+        const dialog = document.createElement("dialog");
+        dialog.id = "newyear";
+        dialog.setAttribute("aria-labelledby", "newyear-title");
+        dialog.innerHTML = `
+          <h2 id="newyear-title">Happy New Year ${year}</h2>
+          <p></p>
+          <div class="countdown" role="timer">
+            ${["Days", "Hours", "Minutes", "Seconds"]
+              .map((unit) => `<span><b>00</b>${unit}</span>`)
+              .join("")}
+          </div>
+          <button class="btn primary" type="button">Continue to site</button>`;
+        $("#top").before(button, dialog);
+        const message = dialog.querySelector("p");
+        const timer = dialog.querySelector(".countdown");
+        const digits = [...timer.querySelectorAll("b")];
+        const show = () => dialog.open || dialog.showModal();
+        button.onclick = show;
+        dialog.querySelector("button").onclick = () => dialog.close();
+        dialog.onclick = (event) => {
+          if (event.target === dialog) dialog.close();
+        };
+
+        let ticking;
+        function update() {
+          const left = Math.ceil((midnight - Date.now()) / 1000);
+          if (left > 0) {
+            const parts = [
+              Math.floor(left / 86400),
+              Math.floor(left / 3600) % 24,
+              Math.floor(left / 60) % 60,
+              left % 60,
+            ];
+            message.textContent = "is almost here! Starting in";
+            digits.forEach((digit, i) => {
+              digit.textContent = String(parts[i]).padStart(2, "0");
+            });
+            return true;
+          }
+          clearInterval(ticking);
+          timer.hidden = true;
+          message.textContent =
+            "🎆 Wishing you a year full of joy, health and success! 🎆";
+          $(".greeting").textContent = "🎉 Happy New Year " + year;
+          return false;
+        }
+        const waiting = update();
+        if (waiting) ticking = setInterval(update, 1000);
+
+        // Open by itself once for the countdown and once for the new year.
+        const key = "newyear-" + year + (waiting ? "-countdown" : "");
+        let seen = false;
+        try {
+          seen = localStorage.getItem(key);
+          localStorage.setItem(key, "1");
+        } catch {}
+        if (!seen) show();
+      }
+
       function startSeason() {
         const { id, winter, greeting } = seasonFor(new Date());
         const theme = THEMES[id];
@@ -2748,6 +2867,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           $("#home").append(sky);
         }
         if (theme.cap) addCap();
+        if (theme.countdown) addCountdown();
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const canvas = document.createElement("canvas");
