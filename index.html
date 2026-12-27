@@ -3009,10 +3009,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         function createSnow() {
           const STEP = 4;
           const GRAVITY = 1300;
+          const MIN_BALL = 7;
           const MAX_BALL = 34;
+          const HARD_HIT = 420;
           let held = null;
           let balls = [];
           let bits = [];
+          let scrolled = scrollY;
 
           const flakes = Array.from(
             { length: Math.min(130, Math.max(45, width / 11)) },
@@ -3036,6 +3039,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           const piles = all(".card, .btn, .pill, .art img").map((element) => ({
             element,
             radius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0,
+            // Boxes are solid ground for snowballs; buttons inside them are not.
+            solid: !element.parentElement.closest(".card"),
             heights: [],
             limits: [],
             visible: false,
@@ -3090,6 +3095,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             if (!pile.visible) return;
             pile.left = rect.left;
             pile.top = rect.top;
+            pile.height = rect.height;
             pile.width = rect.width;
             const count = Math.ceil(rect.width / STEP) + 1;
             if (pile.heights.length === count) return;
@@ -3157,30 +3163,81 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
           function pileNear(x, y) {
             return piles.find((pile) => {
-              if (!pile.visible) return false;
+              if (!pile.visible || (!pile.solid && !pile.cap)) return false;
               const i = columnAt(pile, x);
               if (i < 0 || pile.heights[i] < 1) return false;
               const edge = edgeY(pile, i);
               return y > edge - pile.heights[i] - 7 && y < edge + 4;
             });
           }
-          function gather(ball) {
+          // Push a ball out of every box it touches, along the box outline.
+          // Returns the last contact direction, or null without contact.
+          function collide(ball) {
+            let contact = null;
+            for (let round = 0; round < 4; round++) {
+              let clear = true;
+              for (const pile of piles) {
+                if (!pile.visible || !pile.solid) continue;
+                const halfX = pile.width / 2;
+                const halfY = pile.height / 2;
+                const dx = ball.x - (pile.left + halfX);
+                const dy = ball.y - (pile.top + halfY);
+                const corner = Math.min(pile.radius, halfX, halfY);
+                const qx = Math.abs(dx) - halfX + corner;
+                const qy = Math.abs(dy) - halfY + corner;
+                const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+                const gap =
+                  outside + Math.min(Math.max(qx, qy), 0) - corner - ball.radius;
+                if (gap >= -0.01) continue;
+                let nx = qx > qy ? 1 : 0;
+                let ny = 1 - nx;
+                if (outside > 0) {
+                  nx = Math.max(qx, 0) / outside;
+                  ny = Math.max(qy, 0) / outside;
+                }
+                nx *= dx < 0 ? -1 : 1;
+                ny *= dy < 0 ? -1 : 1;
+                ball.x -= nx * gap;
+                ball.y -= ny * gap;
+                contact = { x: nx, y: ny, pile };
+                clear = false;
+              }
+              if (clear) return contact;
+            }
+            // Squeezed between two boxes: pack the ball smaller until it fits.
+            if (ball.radius > MIN_BALL) {
+              ball.radius = Math.max(MIN_BALL, ball.radius * 0.85);
+              return collide(ball) || contact;
+            }
+            return contact;
+          }
+          // Small steps keep fast balls from jumping through a box.
+          function travel(ball, dx, dy, onContact) {
+            const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 5));
+            for (let i = 0; i < steps; i++) {
+              ball.x += dx / steps;
+              ball.y += dy / steps;
+              const contact = collide(ball);
+              if (contact && onContact?.(contact)) return;
+            }
+          }
+          // Pick up the snow between the previous and the current position.
+          function gather(ball, fromX) {
+            const reach = ball.radius + 6;
+            const start = Math.min(ball.x, fromX) - ball.radius * 0.6 - 4;
+            const end = Math.max(ball.x, fromX) + ball.radius * 0.6 + 4;
             for (const pile of piles) {
               if (!pile.visible) continue;
-              const reach = ball.radius + 6;
-              const first = Math.floor((ball.x - reach - pile.left) / STEP);
-              const last = Math.ceil((ball.x + reach - pile.left) / STEP);
-              for (
-                let i = Math.max(0, first);
-                i <= Math.min(pile.heights.length - 1, last);
-                i++
-              ) {
-                const dx = pile.left + i * STEP - ball.x;
-                const dy = edgeY(pile, i) - ball.y;
-                if (dx * dx + dy * dy > reach * reach) continue;
-                const taken = pile.heights[i] * 0.3;
+              const first = Math.max(0, Math.ceil((start - pile.left) / STEP));
+              const last = Math.min(
+                pile.heights.length - 1,
+                Math.floor((end - pile.left) / STEP),
+              );
+              for (let i = first; i <= last; i++) {
+                if (Math.abs(edgeY(pile, i) - ball.y) > reach) continue;
+                const taken = pile.heights[i] * 0.4;
                 pile.heights[i] -= taken;
-                ball.radius = Math.min(MAX_BALL, ball.radius + taken * 0.06);
+                ball.radius = Math.min(MAX_BALL, ball.radius + taken * 0.05);
               }
             }
             for (const flake of flakes) {
@@ -3190,6 +3247,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               recycle(flake);
             }
           }
+          const ballNear = (x, y) =>
+            balls.find((ball) => Math.hypot(ball.x - x, ball.y - y) < ball.radius + 5);
           function splat(ball) {
             for (let i = 0; i < 10 + ball.radius; i++)
               bits.push({
@@ -3204,13 +3263,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
           const interactive = "a, button, summary, input, textarea, select";
           const blank =
-            "html, body, main, section, footer, .wrap, .grid, .card, .art";
+            "html, body, main, section, footer, .wrap, .grid";
           addEventListener("pointerdown", (event) => {
             if (held || event.button !== 0 || !event.isPrimary) return;
             const target = event.target;
             if (!(target instanceof Element) || target.closest(interactive))
               return;
-            const onPile = pileNear(event.clientX, event.clientY);
+            const ball = ballNear(event.clientX, event.clientY);
+            const onPile = ball || pileNear(event.clientX, event.clientY);
             // Touch must start on settled snow so that swiping still scrolls.
             if (
               !onPile &&
@@ -3220,13 +3280,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             pointer.seen = false;
             pointer.vx = pointer.vy = 0;
             track(event);
+            balls = balls.filter((item) => item !== ball);
             held = {
               id: event.pointerId,
-              x: event.clientX,
-              y: event.clientY,
-              radius: 7,
+              x: ball ? ball.x : event.clientX,
+              y: ball ? ball.y : event.clientY,
+              radius: ball ? ball.radius : MIN_BALL,
               vx: 0,
               vy: 0,
+              idle: 0,
             };
           });
           function release(event) {
@@ -3249,7 +3311,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 event.touches.length === 1 &&
                 event.cancelable &&
                 !event.target.closest?.(interactive) &&
-                pileNear(touch.clientX, touch.clientY)
+                (ballNear(touch.clientX, touch.clientY) ||
+                  pileNear(touch.clientX, touch.clientY))
               )
                 event.preventDefault();
             },
@@ -3274,15 +3337,45 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             }
           }
           function moveBall(ball, dt) {
+            const startX = ball.x;
             const before = ball.y + ball.radius;
+            let hit = null;
+            let grounded = false;
             ball.vy += GRAVITY * dt;
-            ball.x += ball.vx * dt;
-            ball.y += ball.vy * dt;
-            const pile =
-              ball.vy > 0 && landing(ball.x, before, ball.y + ball.radius);
-            if (pile) deposit(pile, ball.x, ball.radius * 0.6, ball.radius / 2);
+            travel(ball, ball.vx * dt, ball.vy * dt, (contact) => {
+              const speed = -(ball.vx * contact.x + ball.vy * contact.y);
+              if (contact.y < -0.5) grounded = true;
+              if (speed > HARD_HIT) {
+                hit = contact;
+                return true;
+              }
+              // A soft touch only stops the movement into the box.
+              if (speed > 0) {
+                ball.vx += contact.x * speed;
+                ball.vy += contact.y * speed;
+              }
+              return false;
+            });
+            if (hit) {
+              if (hit.y < -0.5)
+                deposit(hit.pile, ball.x, ball.radius * 0.6, ball.radius / 2);
+              splat(ball);
+              return false;
+            }
+            const cap = landing(ball.x, before, ball.y + ball.radius);
+            if (cap?.cap && ball.vy > 0) {
+              deposit(cap, ball.x, ball.radius * 0.6, ball.radius / 2);
+              splat(ball);
+              return false;
+            }
+            if (grounded) {
+              // Roll along the box, picking up snow and slowing down.
+              ball.vx *= Math.exp(-0.9 * dt);
+              gather(ball, startX);
+              ball.idle = Math.abs(ball.vx) < 12 ? ball.idle + dt : 0;
+            }
             if (
-              !pile &&
+              ball.idle < 6 &&
               ball.x > 0 &&
               ball.x < width &&
               ball.y + ball.radius < height
@@ -3339,15 +3432,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
             for (const flake of flakes) moveFlake(flake, dt, time);
             if (held) {
-              const travelled = Math.hypot(
-                pointer.x - held.x,
-                pointer.y - held.y,
-              );
-              held.x = pointer.x;
-              held.y = pointer.y;
-              held.radius = Math.min(MAX_BALL, held.radius + travelled * 0.006);
-              gather(held);
+              const { x, y } = held;
+              travel(held, pointer.x - x, pointer.y - y);
+              const moved = Math.hypot(held.x - x, held.y - y);
+              held.radius = Math.min(MAX_BALL, held.radius + moved * 0.006);
+              gather(held, x);
+              collide(held);
             }
+            // Loose balls belong to the page, so they scroll with it.
+            for (const ball of balls) ball.y += scrolled - scrollY;
+            scrolled = scrollY;
             balls = balls.filter((ball) => moveBall(ball, dt));
             bits = bits.filter((bit) => (bit.age += dt) < 0.8);
 
