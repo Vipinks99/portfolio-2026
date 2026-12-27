@@ -956,6 +956,44 @@
         opacity: 0.35;
         animation: none;
       }
+      /* Story and umbrella buttons, stacked above the cap at Christmas. */
+      .festive {
+        position: fixed;
+        bottom: 24px;
+        left: 20px;
+        z-index: 6;
+        display: grid;
+        gap: 12px;
+      }
+      #cap ~ .festive {
+        bottom: 96px;
+      }
+      .festive .round {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+      }
+      .festive .round > * {
+        display: block;
+        width: 42px;
+        height: 42px;
+        line-height: 42px;
+        text-align: center;
+        animation: wiggle 3.5s ease-in-out infinite;
+      }
+      .festive [aria-pressed="true"] > *,
+      .festive [aria-busy="true"] > * {
+        opacity: 0.35;
+        animation: none;
+      }
+      .umbrella {
+        position: absolute;
+        z-index: 4;
+        overflow: visible;
+        pointer-events: none;
+        transform-origin: 50% 96%;
+        filter: drop-shadow(0 10px 10px #0004);
+      }
       .cap {
         position: absolute;
         pointer-events: none;
@@ -2591,6 +2629,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           colors: ["#0f6b62", "#7adbcf", "#127a70", "#1d4f7a"],
           sky: ["clouds"],
           monsoon: ["rain", "wind", "storm"],
+          umbrella: true,
           perch: ["☔", "🐸", "🌱"],
         },
         // Live weather, shown in place of a season.
@@ -2598,12 +2637,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           colors: ["#0f6b62", "#7adbcf", "#127a70", "#1d4f7a"],
           sky: ["clouds"],
           monsoon: ["rain"],
+          umbrella: true,
           perch: ["☔", "🐸", "🌱"],
         },
         storm: {
           colors: ["#4b3fb0", "#b3acff", "#5546c2", "#2b3a78"],
           sky: ["clouds"],
           monsoon: ["storm"],
+          umbrella: true,
           perch: ["⚡", "☔", "🐸"],
         },
         wind: {
@@ -2627,6 +2668,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           fall: ["🍂", "🍁", "🍂", "🍁", "🌰"],
         },
         lunar: {
+          stories: [["lunar", "🏮", "Watch the story of the beast Nian"]],
           greeting: "🧧 Happy Lunar New Year",
           colors: ["#c01818", "#ff8a7a", "#cc1f1f", "#9c1010"],
           rise: ["🏮"],
@@ -2634,14 +2676,32 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#d81e1e", "#f2b01e"],
         },
         carnival: {
+          stories: [["carnival", "🎭", "Watch the story of Carnival"]],
           greeting: "🎭 Happy Carnival",
           colors: ["#8a1fb8", "#e29bff", "#a21caf", "#6d28d9"],
           confetti: ["#ffc400", "#00b894", "#e84393", "#6c5ce7", "#0984e3"],
           perch: ["🎭", "🥁", "🎺"],
           garland: ["flag", "#ffc400", "#00b894", "#e84393", "#6c5ce7"],
         },
-        holi: { greeting: "🎨 Happy Holi", holi: true },
+        holika: {
+          stories: [["holika", "🔥", "Watch the story of Prahlad and Holika"]],
+          greeting: "🔥 Happy Holika Dahan",
+          colors: ["#a83a00", "#ffb257", "#bd4500", "#8a1d4f"],
+          rise: ["✨", "🔥", "✨"],
+          perch: ["🔥", "🌾", "🪔"],
+          glow: true,
+          garland: ["marigold"],
+        },
+        holi: {
+          stories: [
+            ["holi", "pichkari", "Splash Holi colours"],
+            ["holika", "🔥", "Watch the story of Prahlad and Holika"],
+          ],
+          greeting: "🎨 Happy Holi",
+          holi: true,
+        },
         eid: {
+          stories: [["eid", "🌙", "Watch the story of Eid"]],
           greeting: "🌙 Eid Mubarak",
           colors: ["#0b7350", "#6fdcae", "#0d7d57", "#0a5a52"],
           sky: ["moon crescent"],
@@ -2650,6 +2710,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["bulb", "#f7c948", "#2fbf8a"],
         },
         songkran: {
+          stories: [["songkran", "💦", "Watch the story of Songkran"]],
           greeting: "💦 Happy Songkran",
           colors: ["#0369a1", "#7cd0ff", "#0474b5", "#0b4f9e"],
           fall: ["💧", "💦"],
@@ -2658,6 +2719,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           perch: ["🐘", "🌺"],
         },
         midsummer: {
+          stories: [["midsummer", "🌼", "Watch the story of Midsummer"]],
           greeting: "🌼 Happy Midsummer",
           colors: ["#3a7312", "#a9dc74", "#3f7d14", "#236339"],
           sky: ["sun"],
@@ -2666,6 +2728,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#0f6cbf", "#ffcd00"],
         },
         inti: {
+          stories: [["inti", "🌞", "Watch the story of Inti Raymi"]],
           greeting: "☀️ Happy Inti Raymi",
           colors: ["#935700", "#ffc93d", "#a85f00", "#a83a0a"],
           sky: ["sun"],
@@ -2674,12 +2737,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#e4002b", "#ff8f1c", "#ffd100", "#009a44", "#0057b8"],
         },
         tomatina: {
+          stories: [["tomatina", "🍅", "Watch the story of La Tomatina"]],
           greeting: "🍅 Happy La Tomatina",
           colors: ["#bf2010", "#ff8d7d", "#c9260f", "#971616"],
           shells: ["🍅", "#e02b1d", "#ff5a43", "#b5170b"],
           perch: ["🍅"],
         },
         oktoberfest: {
+          stories: [["oktoberfest", "🐎", "Watch the story of Oktoberfest"]],
           greeting: "🥨 Happy Oktoberfest",
           colors: ["#1d5fa8", "#8cc4ff", "#1f66b5", "#174a8c"],
           rise: ["🍺", "🥨", "🍻"],
@@ -2687,6 +2752,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#2f8be0", "#ffffff"],
         },
         midautumn: {
+          stories: [["midautumn", "🐇", "Watch the story of the lady of the moon"]],
           greeting: "🥮 Happy Mid-Autumn Festival",
           colors: ["#9a5200", "#ffc565", "#a85a00", "#8a2f1c"],
           sky: ["moon"],
@@ -2694,6 +2760,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           perch: ["🥮", "🐇", "🏮"],
         },
         diwali: {
+          stories: [["diwali", "🧨", "Watch Lord Ram come home"]],
           greeting: "🪔 Happy Diwali",
           colors: ["#b03a00", "#ffb04d", "#c24100", "#8e1f63"],
           shells: ["", "#ff9f1c", "#ff3d7f", "#ffd23f", "#8f43ff", "#1fc96b"],
@@ -2701,7 +2768,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           glow: true,
           garland: ["bulb", "#ff8a00", "#ffc400"],
         },
+        govardhan: {
+          stories: [["govardhan", "mountain", "Watch Krishna lift Govardhan hill"]],
+          greeting: "⛰️ Happy Govardhan Puja",
+          colors: ["#2f6b1f", "#a6dc7a", "#37761f", "#1f5a4a"],
+          sky: ["sun"],
+          fall: ["marigold", "leaf", "🌼"],
+          perch: ["mountain", "🐄", "🪔"],
+          garland: ["marigold"],
+        },
         sankranti: {
+          stories: [["sankranti", "🪁", "Watch the kite battle"]],
           greeting: "🪁 Happy Makar Sankranti & Pongal",
           colors: ["#a34a00", "#ffc04d", "#b85300", "#a3261f"],
           sky: ["sun"],
@@ -2710,6 +2787,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["marigold"],
         },
         shivaratri: {
+          stories: [["shivaratri", "nandi", "Watch the wedding of Shiva and Parvati"]],
           greeting: "🔱 Happy Maha Shivaratri",
           colors: ["#3a4fb0", "#a9b8ff", "#4256b8", "#2c2f7a"],
           sky: ["moon crescent"],
@@ -2719,6 +2797,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["bulb", "#8fa8ff", "#ffffff", "#f7c948"],
         },
         ramnavami: {
+          stories: [["ramnavami", "cradle", "Watch the birth of Lord Ram"]],
           greeting: "🏹 Happy Rama Navami",
           colors: ["#b03f00", "#ffb066", "#c24a00", "#a3261f"],
           sky: ["sun"],
@@ -2727,6 +2806,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["marigold"],
         },
         rakhi: {
+          stories: [["rakhi", "rakhi", "Watch the story of Raksha Bandhan"]],
           greeting: "🎀 Happy Raksha Bandhan",
           colors: ["#b01f55", "#ff9dbd", "#c22560", "#8a2a80"],
           fall: ["rakhi", "🌸", "rakhi"],
@@ -2734,6 +2814,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#e0356f", "#ffb300", "#8a2a80", "#ff7a1a"],
         },
         janmashtami: {
+          stories: [["janmashtami", "flute", "Watch the birth of Lord Krishna"]],
           greeting: "🦚 Happy Krishna Janmashtami",
           colors: ["#0b5f8a", "#7fd4f5", "#0d6a99", "#1f3f95"],
           sky: ["moon"],
@@ -2742,6 +2823,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["marigold"],
         },
         ganesh: {
+          stories: [["ganesh", "modak", "Watch the story of Lord Ganesha"]],
           greeting: "🌺 Happy Ganesh Chaturthi",
           colors: ["#b02a12", "#ff9f85", "#c4320f", "#96221c"],
           fall: ["🌺", "marigold"],
@@ -2750,6 +2832,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["marigold"],
         },
         navratri: {
+          stories: [["navratri", "dandiya", "Watch Maa Durga and the garba"]],
           greeting: "🪔 Happy Navratri",
           colors: ["#a3186f", "#ff9be0", "#b81f7c", "#6a2aa8"],
           fall: ["dandiya", "marigold", "dandiya"],
@@ -2769,6 +2852,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           ],
         },
         dussehra: {
+          stories: [["dussehra", "archer", "Watch Lord Ram defeat Ravana"]],
           greeting: "🏹 Happy Dussehra",
           colors: ["#a83a00", "#ffb257", "#bd4500", "#8f1d1d"],
           shells: ["", "#ff7a1a", "#ffd23f", "#ff3b30", "#ffb300"],
@@ -2777,6 +2861,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["marigold"],
         },
         karwachauth: {
+          stories: [["karwachauth", "sieve", "Watch the story of Karwa Chauth"]],
           greeting: "🌕 Happy Karwa Chauth",
           colors: ["#a81f3a", "#ff9aa8", "#ba2440", "#7a1d4f"],
           sky: ["moon"],
@@ -2786,6 +2871,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["bulb", "#ff3b57", "#ffc93d"],
         },
         halloween: {
+          stories: [["halloween", "🎃", "Watch the story of Halloween"]],
           greeting: "🎃 Happy Halloween",
           colors: ["#a33d00", "#ff9d4d", "#b84300", "#5b2a9d"],
           sky: ["moon"],
@@ -2795,6 +2881,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["bulb", "#ff7a00", "#9b4dff", "#5fd13a"],
         },
         muertos: {
+          stories: [["muertos", "💀", "Watch the story of the Day of the Dead"]],
           greeting: "💀 Feliz Día de los Muertos",
           colors: ["#b0186b", "#ffa04a", "#c01a72", "#7a2a9c"],
           fall: ["🏵️", "🌼", "🏵️", "🦋"],
@@ -2802,6 +2889,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["flag", "#ff2e88", "#ff8a00", "#8f43ff", "#16b4f2", "#1fc96b"],
         },
         hanukkah: {
+          stories: [["hanukkah", "🕎", "Watch the story of Hanukkah"]],
           greeting: "🕎 Happy Hanukkah",
           colors: ["#1b5fc4", "#8fbcff", "#1f66d0", "#163f9c"],
           rise: ["✨", "⭐"],
@@ -2810,6 +2898,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           garland: ["bulb", "#3d8bff", "#ffffff", "#f7c948"],
         },
         christmas: {
+          stories: [["christmas", "⭐", "Watch the story of the first Christmas"]],
           greeting: "🎄 Merry Christmas",
           colors: ["#b81e2c", "#ff8f8f", "#c4202f", "#8f1420"],
           toys: ["🎁", "🎄", "🔔"],
@@ -2830,7 +2919,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       // (month * 100 + day, in India) for every year from 2026 to 2035.
       const HINDU = [
         ["shivaratri", 0, 1, [215, 306, 223, 211, 302, 220, 310, 227, 217, 308]],
-        ["holi", -1, 1, [304, 322, 311, 301, 320, 309, 327, 316, 305, 324]],
+        // Holika Dahan is the evening before Holi.
+        ["holika", -1, -1, [304, 322, 311, 301, 320, 309, 327, 316, 305, 324]],
+        ["holi", 0, 1, [304, 322, 311, 301, 320, 309, 327, 316, 305, 324]],
         ["ramnavami", 0, 1, [326, 415, 403, 422, 412, 401, 418, 407, 328, 416]],
         ["rakhi", -1, 1, [828, 817, 805, 823, 813, 802, 820, 810, 829, 818]],
         ["janmashtami", 0, 1, [904, 824, 813, 831, 820, 809, 827, 817, 905, 826]],
@@ -2840,6 +2931,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         ["dussehra", 0, 0, [1020, 1009, 927, 1016, 1006, 1025, 1014, 1003, 1022, 1011]],
         ["navratri", 0, 8, [1011, 930, 919, 1008, 928, 1017, 1005, 924, 1013, 1002]],
         ["karwachauth", 0, 0, [1029, 1018, 1007, 1026, 1015, 1102, 1021, 1011, 1030, 1020]],
+        // Usually the day after Diwali, so it comes before the Diwali row.
+        ["govardhan", 0, 0, [1110, 1030, 1018, 1106, 1027, 1115, 1104, 1024, 1112, 1101]],
         ["diwali", -2, 2, [1108, 1029, 1017, 1105, 1026, 1114, 1102, 1022, 1110, 1030]],
       ];
       // Lunar New Year; browsers' own calendars disagree by a day in some years.
@@ -3244,6 +3337,122 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               pen.restore();
             }
           },
+          pichkari(pen) {
+            pen.save();
+            pen.translate(64, 64);
+            pen.rotate(0.785);
+            pen.fillStyle = "#ffc93d";
+            pen.fillRect(-5, 26, 10, 34);
+            pen.fillRect(-7, -44, 14, 10);
+            pen.fillStyle = "#e4312b";
+            pen.fillRect(-17, 54, 34, 9);
+            pen.fillStyle = "#1f8fe0";
+            pen.fillRect(-15, -16, 30, 44);
+            ["#ff2e88", "#ffd000", "#1fc96b"].forEach((color, i) => {
+              pen.fillStyle = color;
+              pen.fillRect(-16, -12 + i * 14, 32, 7);
+            });
+            shape(pen, "#ff8a00", "M-15 -16L-6 -36H6L15 -16Z");
+            pen.restore();
+            oval(pen, "#ff2e88", 106, 28, 8);
+            oval(pen, "#1fc96b", 114, 10, 6);
+            oval(pen, "#8f43ff", 92, 12, 6);
+            oval(pen, "#ff8a00", 120, 42, 5);
+          },
+          flute(pen) {
+            pen.save();
+            pen.translate(36, 2);
+            pen.scale(0.72, 0.72);
+            pen.rotate(0.12);
+            ART.feather(pen);
+            pen.restore();
+            line(pen, "#8a4f14", 15, "M12 112L116 64");
+            line(pen, "#e0a245", 10, "M12 112L116 64");
+            line(pen, "#5b3210", 5, "M46 96V96.1M62 89V89.1M78 81.5V81.6M94 74V74.1");
+            line(pen, "#d81f4a", 6, "M24 100L29 112M102 64L107 75");
+          },
+          // Lord Ram drawing his bow.
+          archer(pen) {
+            line(pen, "#a8641c", 7, "M84 8Q118 34 108 56Q118 80 84 106");
+            line(pen, "#8a8a9c", 2.5, "M84 8L36 56L84 106");
+            line(pen, "#c98a1b", 4, "M34 56H122");
+            shape(pen, "#c98a1b", "M127 56L114 49V63Z");
+            shape(pen, "#f2b431", "M38 80H66L82 122H68L54 96L34 122H20Z");
+            shape(pen, "#5f97d8", "M36 50H68L64 82H40Z");
+            line(pen, "#5f97d8", 10, "M66 55H104M40 55L22 62L36 56");
+            line(pen, "#e0522e", 5, "M38 52L64 80");
+            oval(pen, "#1d1420", 52, 34, 14, 16);
+            oval(pen, "#6fa3dc", 55, 35, 11, 13);
+            shape(pen, "#f2b431", "M37 26L42 10L52 0L62 10L67 26Q52 18 37 26Z");
+            oval(pen, "#d81f4a", 52, 14, 3);
+          },
+          // Govardhan hill resting on Krishna's finger.
+          mountain(pen) {
+            line(pen, "#4a7fc0", 12, "M62 126V108");
+            line(pen, "#4a7fc0", 7, "M66 108V86M54 108Q50 100 56 96");
+            line(pen, "#f2b431", 5, "M54 119H70");
+            shape(pen, "#4f8a43", "M2 84L30 44L42 54L66 12L90 52L100 42L126 84Z");
+            shape(pen, "#6aa85a", "M66 12L90 52L78 84H50L58 46Z");
+            shape(pen, "#8a6a46", "M2 82Q18 96 36 87Q50 97 66 88Q84 97 98 87Q114 95 126 82Z");
+            line(pen, "#cfeeff", 5, "M68 38Q60 54 70 76");
+            for (const [x, y] of [
+              [24, 70],
+              [42, 76],
+              [92, 72],
+              [108, 76],
+            ])
+              shape(pen, "#25652f", `M${x} ${y - 17}L${x + 9} ${y + 3}H${x - 9}Z`);
+          },
+          nandi(pen) {
+            line(pen, "#c98a1b", 9, "M42 34Q20 30 22 6M86 34Q108 30 106 6");
+            shape(pen, "#f3efe6", "M38 42Q14 34 4 50Q18 66 40 56ZM90 42Q114 34 124 50Q110 66 88 56Z");
+            shape(pen, "#f0b8b0", "M34 47Q18 43 12 50Q22 58 36 53ZM94 47Q110 43 116 50Q106 58 92 53Z");
+            shape(
+              pen,
+              "#fffdf7",
+              "M36 40Q40 22 64 22Q88 22 92 40Q94 64 82 84Q84 112 64 112Q44 112 46 84Q34 64 36 40Z",
+            );
+            line(
+              pen,
+              "#b9a994",
+              3,
+              "M36 40Q40 22 64 22Q88 22 92 40Q94 64 82 84Q84 112 64 112Q44 112 46 84Q34 64 36 40ZM36 42Q14 34 4 50Q18 66 38 57M92 42Q114 34 124 50Q110 66 90 57",
+            );
+            oval(pen, "#e8c8b8", 64, 96, 19, 15);
+            for (const x of [48, 80]) oval(pen, "#1d1420", x, 58, 5, 6);
+            for (const x of [57, 71]) oval(pen, "#8a5a4a", x, 95, 3, 4);
+            line(pen, "#d81f2f", 4, "M64 30V46");
+            line(pen, "#c98a1b", 4, "M52 36H76M54 43H74");
+            for (let i = 0; i <= 8; i++)
+              oval(
+                pen,
+                i % 2 ? "#ff8a00" : "#ffc21c",
+                24 + i * 10,
+                104 + Math.sin((i / 8) * Math.PI) * 16,
+                7,
+              );
+          },
+          umbrella(pen) {
+            line(pen, "#5b3a1e", 6, "M64 8V108Q64 122 76 120Q84 118 82 108");
+            shape(pen, "#127a70", "M4 70A60 56 0 0 1 124 70Q114 60 104 70Q84 58 64 70Q44 58 24 70Q14 60 4 70Z");
+            shape(pen, "#ffc93d", "M64 14Q26 30 24 70Q34 62 44 64Q48 30 64 14ZM64 14Q102 30 104 70Q94 62 84 64Q80 30 64 14Z");
+            for (const [x, y] of [
+              [14, 88],
+              [112, 92],
+              [24, 108],
+            ])
+              shape(pen, "#4f94cf", `M${x} ${y - 9}Q${x + 9} ${y + 7} ${x} ${y + 8}Q${x - 9} ${y + 7} ${x} ${y - 9}Z`);
+          },
+          cradle(pen) {
+            line(pen, "#a8641c", 8, "M12 120L28 14H100L116 120");
+            line(pen, "#c98a1b", 4, "M42 14L32 72M86 14L96 72");
+            shape(pen, "#fff3d6", "M36 66Q60 48 94 66V76H36Z");
+            oval(pen, "#6fa3dc", 48, 62, 12);
+            line(pen, "#1d1420", 2.5, "M42 62Q45 65 48 62M51 62Q54 65 56 62");
+            line(pen, "#f2b431", 5, "M38 54Q48 46 58 54");
+            shape(pen, "#e4572e", "M24 70H104Q100 102 64 102Q28 102 24 70Z");
+            line(pen, "#ffd866", 5, "M26 74H102");
+          },
           sieve(pen) {
             oval(pen, "#8f1d3a", 64, 64, 58);
             oval(pen, "#ffc93d", 64, 64, 51);
@@ -3262,6 +3471,152 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           },
         };
       })();
+
+      const UMBRELLA = `<svg viewBox="0 0 400 104" aria-hidden="true">
+        <path d="M196 14V2q4-4 8 0v12z" fill="#5b3a1e"/>
+        <path d="M10 100A190 90 0 0 1 390 100Q374 84 354 100Q310 78 262 100Q200 76 138 100Q90 78 46 100Q26 84 10 100Z" fill="#127a70"/>
+        <path d="M200 10Q70 26 46 100Q90 78 138 100Q150 40 200 10ZM200 10Q330 26 354 100Q310 78 262 100Q250 40 200 10Z" fill="#ffc93d"/>
+        <path d="M200 10Q70 26 46 100M200 10Q150 40 138 100M200 10Q250 40 262 100M200 10Q330 26 354 100" fill="none" stroke="#0004" stroke-width="2"/>
+        <path d="M40 66Q80 28 150 18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+      </svg>`;
+      // The open umbrella; the rain layer reads where it is.
+      let umbrella = null;
+
+      // Loads the stories the first time one is wanted.
+      function tellStory(name, button) {
+        if (window.playStory) return window.playStory(name, button);
+        if (button.getAttribute("aria-busy")) return;
+        button.setAttribute("aria-busy", "true");
+        const script = document.createElement("script");
+        script.src = "stories.js";
+        script.onload = () => {
+          button.removeAttribute("aria-busy");
+          if (button.isConnected && window.playStory) window.playStory(name, button);
+        };
+        script.onerror = () => {
+          button.removeAttribute("aria-busy");
+          script.remove();
+          notify("The story could not load. Check your connection and try again.");
+        };
+        document.head.append(script);
+      }
+
+      // The bottom-left buttons of a theme; returns a function to remove them.
+      function addActions({ stories = [], umbrella: rainy }) {
+        const group = document.createElement("div");
+        group.className = "festive";
+        const add = (icon, label, act) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "round";
+          button.title = label;
+          button.setAttribute("aria-label", label);
+          let picture = document.createElement("span");
+          if (ART[icon]) {
+            picture = document.createElement("canvas");
+            picture.width = picture.height = 128;
+            const pen = picture.getContext("2d");
+            if (pen) ART[icon](pen);
+          } else picture.textContent = icon;
+          picture.setAttribute("aria-hidden", "true");
+          button.append(picture);
+          button.onclick = () => act(button);
+          group.append(button);
+          return button;
+        };
+        for (const [name, icon, label] of stories)
+          add(icon, label, (button) => tellStory(name, button));
+        const close = rainy && addUmbrella(add);
+        $("#top").before(group);
+        return () => {
+          group.remove();
+          if (close) close();
+        };
+      }
+
+      // An umbrella that flies from its button and opens over the photo.
+      function addUmbrella(add) {
+        const photo = $(".art img");
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        const holder = document.createElement("template");
+        holder.innerHTML = UMBRELLA;
+        const element = holder.content.firstElementChild;
+        element.setAttribute("class", "umbrella");
+        const box = () => {
+          const area = photo.getBoundingClientRect();
+          const width = Math.min(area.width * 1.34, document.documentElement.clientWidth - 8);
+          const height = width * (104 / 400);
+          return {
+            left: area.left + (area.width - width) / 2,
+            // The rim is just above the hair.
+            top: area.top + area.height * 0.165 - height * 0.96,
+            width,
+            height,
+            photo: area,
+          };
+        };
+        const place = () => {
+          const { left, top, width, height } = box();
+          element.style.left = left + scrollX + "px";
+          element.style.top = top + scrollY + "px";
+          element.style.width = width + "px";
+          element.style.height = height + "px";
+        };
+        let flying = false;
+        const button = add("umbrella", "Umbrella over my photo", () => {
+          if (flying) return;
+          const opening = !element.isConnected;
+          button.setAttribute("aria-pressed", opening);
+          umbrella = null;
+          const finish = () => {
+            flying = false;
+            element.style.transform = "";
+            element.style.zIndex = "";
+            if (!opening) return element.remove();
+            umbrella = { element, box };
+          };
+          document.body.append(element);
+          place();
+          if (still.matches) return finish();
+          flying = true;
+          element.style.zIndex = 7;
+          if (opening) scrollTo({ top: 0, behavior: "smooth" });
+          const started = performance.now();
+          requestAnimationFrame(function fly(now) {
+            // The theme changed on the way.
+            if (!button.isConnected) return element.remove();
+            const t = Math.max(0, Math.min(1, (now - started) / 1300));
+            const k = opening ? t : 1 - t;
+            const go = Math.min(1, k / 0.75);
+            const eased = go < 0.5 ? 2 * go * go : 1 - (2 - 2 * go) ** 2 / 2;
+            // Folded on the way, then it springs open.
+            const open = Math.max(0, (k - 0.7) / 0.3);
+            const wide = 0.16 + 0.84 * (open + Math.sin(open * Math.PI) * 0.16);
+            place();
+            const from = button.getBoundingClientRect();
+            const to = box();
+            const away = 1 - eased;
+            const x = (from.left + 30 - to.left - to.width / 2) * away;
+            const y =
+              (from.top + 40 - to.top - to.height * 0.96) * away -
+              Math.sin(eased * Math.PI) * Math.min(140, innerHeight * 0.16);
+            const size = 0.3 + 0.7 * eased;
+            element.style.transform = `translate(${x}px, ${y}px) rotate(${away * -200}deg) scale(${size * wide}, ${size * (1.5 - 0.5 * open)})`;
+            if (t < 1) return requestAnimationFrame(fly);
+            finish();
+          });
+        });
+        button.setAttribute("aria-pressed", "false");
+        addEventListener("resize", place);
+        const watcher = "ResizeObserver" in window && new ResizeObserver(place);
+        if (watcher) watcher.observe(document.body);
+        return () => {
+          removeEventListener("resize", place);
+          if (watcher) watcher.disconnect();
+          element.remove();
+          umbrella = null;
+        };
+      }
 
       // Shows a theme and returns a function that takes it away again.
       function startSeason({ id, winter, greeting }) {
@@ -3305,6 +3660,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           undo.push(() => sky.remove());
         }
         if (theme.cap) addCap();
+        if (theme.stories || theme.umbrella) undo.push(addActions(theme));
         // The countdown needs <dialog>, which older browsers lack.
         if (theme.countdown && window.HTMLDialogElement) addCountdown();
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
@@ -4132,6 +4488,41 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             pace: rand(1.1, 1.6),
           }));
           let splashes = [];
+          // Water on the umbrella: it runs to the rim, gathers there and falls.
+          let runs = [];
+          let drips = [];
+          let tilt = 0;
+          const RIM = [-0.475, -0.385, 0.385, 0.475];
+          // Height of the canopy at `u`, both as fractions of its width.
+          const canopy = (u) => -0.225 * Math.sqrt(Math.max(0, 1 - (u / 0.475) ** 2));
+          function shelter(wind, dt) {
+            if (!umbrella) {
+              runs = [];
+              tilt = 0;
+              return null;
+            }
+            // It leans into the wind.
+            tilt += (-wind / 3800 - tilt) * (1 - Math.exp(-3 * dt));
+            umbrella.element.style.transform = `rotate(${tilt}rad)`;
+            const { left, top, width, height, photo } = umbrella.box();
+            const x = left + width / 2;
+            const y = top + height * 0.96;
+            const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+            return {
+              photo,
+              size: width,
+              point: (u, v) => ({
+                x: x + (u * cos - v * sin) * width,
+                y: y + (u * sin + v * cos) * width,
+              }),
+              // Where along the canopy a spot is, or null outside it.
+              hit(px, py) {
+                const u = ((px - x) * cos + (py - y) * sin) / width;
+                const v = ((py - y) * cos - (px - x) * sin) / width;
+                return Math.abs(u) < 0.475 && v < 0 && v > canopy(u) ? u : null;
+              },
+            };
+          }
           let bolt = null;
           let nextBolt = 0;
           // Current weather; it eases towards the phase, so changes are gradual.
@@ -4201,6 +4592,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               drop.y = rand(-60, -10);
               drop.vx = drop.vy = 0;
             };
+            const cover = shelter(wind, dt);
             ctx.strokeStyle = dark ? "#a9d4f5" : "#3f7fb5";
             ctx.lineWidth = 1.3;
             ctx.globalAlpha = 0.5;
@@ -4213,6 +4605,25 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               const before = drop.y;
               drop.x += vx * dt;
               drop.y += vy * dt;
+              if (cover) {
+                // Looked at three times a frame, so fast drops cannot slip through.
+                let u = null;
+                for (const back of [1, 0.5, 0])
+                  if (u === null)
+                    u = cover.hit(drop.x - vx * dt * back, drop.y - vy * dt * back);
+                if (u !== null) {
+                  splashes.push({ ...cover.point(u, canopy(u)), age: 0 });
+                  runs.push({ u, speed: 0.12 });
+                  reset(drop);
+                  return;
+                }
+                // Nothing blows in under the umbrella.
+                const { left, right, top, bottom } = cover.photo;
+                if (drop.x > left && drop.x < right && drop.y > top && drop.y < bottom) {
+                  reset(drop);
+                  return;
+                }
+              }
               const hit =
                 drop.lands &&
                 ground.find(
@@ -4228,6 +4639,56 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               ctx.lineTo(drop.x - vx * 0.02, drop.y - vy * 0.02);
             });
             ctx.stroke();
+
+            // Water slides down the canopy, faster where it is steep.
+            ctx.fillStyle = dark ? "#c4e4ff" : "#4f94cf";
+            runs = runs.filter((run) => {
+              if (!cover) return false;
+              const side = run.u < 0 ? -1 : 1;
+              run.speed += (0.3 + Math.abs(run.u) * 3) * dt;
+              run.u += side * run.speed * dt;
+              const { x, y } = cover.point(run.u, canopy(run.u));
+              ctx.globalAlpha = 0.8;
+              dot(x, y - 1, 1.7);
+              if (Math.abs(run.u) < 0.47) return true;
+              const rim = RIM[side < 0 ? pick([0, 0, 1]) : pick([3, 3, 2])];
+              const hanging = drips.find((drip) => drip.rim === rim && drip.vy === null);
+              // Drops gather at the rim until they are heavy enough to fall.
+              if (hanging) hanging.size += 0.9;
+              else drips.push({ rim, size: 2, vy: null, x: 0, y: 0 });
+              return false;
+            });
+            drips = drips.filter((drip) => {
+              if (drip.vy === null) {
+                if (!cover) return false;
+                Object.assign(drip, cover.point(drip.rim, 0));
+                drip.size += 1.6 * dt;
+                drip.y += drip.size;
+                if (drip.size > 4.4) drip.vy = 0;
+              } else {
+                const before = drip.y;
+                drip.vy += 1500 * dt;
+                drip.y += drip.vy * dt;
+                drip.x += wind * 0.12 * dt;
+                const floor = ground.find(
+                  ({ top, left, right }) =>
+                    before < top && drip.y >= top && drip.x > left + 4 && drip.x < right - 4,
+                );
+                if (floor || drip.y > height) {
+                  const y = floor ? floor.top : height;
+                  for (const shift of [-5, 0, 5]) splashes.push({ x: drip.x + shift, y, age: 0 });
+                  return false;
+                }
+              }
+              const long = drip.size * (1 + Math.min(1.6, (drip.vy || 0) / 500));
+              ctx.globalAlpha = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(drip.x, drip.y - long * 1.9);
+              ctx.quadraticCurveTo(drip.x + drip.size * 1.5, drip.y + long * 0.5, drip.x, drip.y + long * 0.6);
+              ctx.quadraticCurveTo(drip.x - drip.size * 1.5, drip.y + long * 0.5, drip.x, drip.y - long * 1.9);
+              ctx.fill();
+              return true;
+            });
 
             splashes = splashes.filter((splash) => (splash.age += dt) < 0.32);
             ctx.lineWidth = 1.2;
@@ -5285,6 +5746,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           // Clamp the step so returning to a hidden tab does not cause a jump.
           const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
+          // Rest while a story covers the page.
+          if ($("#story:not(.overlay)")) return requestAnimationFrame(frame);
           time += dt;
           if (canvas.clientWidth !== width || canvas.clientHeight !== height)
             resize();
