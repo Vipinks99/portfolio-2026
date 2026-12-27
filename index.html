@@ -2597,6 +2597,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           glow: true,
           garland: ["bulb", "#ff8a00", "#ffc400"],
         },
+        halloween: {
+          greeting: "🎃 Happy Halloween",
+          colors: ["#a33d00", "#ff9d4d", "#b84300", "#5b2a9d"],
+          sky: ["moon"],
+          rise: ["🦇", "👻", "🦇"],
+          perch: ["🎃", "🕷️", "🎃"],
+          glow: true,
+          garland: ["bulb", "#ff7a00", "#9b4dff", "#5fd13a"],
+        },
         muertos: {
           greeting: "💀 Feliz Día de los Muertos",
           colors: ["#b0186b", "#ffa04a", "#c01a72", "#7a2a9c"],
@@ -2688,6 +2697,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (within(101, 103))
           return found("newyear", "🎉 Happy New Year " + year);
 
+        // Halloween keeps its own day even when Diwali falls in the same week.
+        if (within(1031, 1031)) return found("halloween");
         if (DIWALI[year] && Math.abs(daysFrom(at(...DIWALI[year]))) <= 2)
           return found("diwali");
         if (near("islamic-umalqura", "10", 1, 0, 2)) return found("eid");
@@ -2709,6 +2720,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         const opening = 16 + ((6 - at(9, 16).getDay() + 7) % 7);
         const closing = 1 + ((7 - at(10, 1).getDay()) % 7);
         if (within(900 + opening, 1000 + closing)) return found("oktoberfest");
+        if (within(1025, 1030)) return found("halloween");
         if (within(1101, 1102)) return found("muertos");
         // Hanukkah starts on the evening before 25 Kislev.
         if (month > 10 && near("hebrew", "Kislev", 25, -1, 7))
