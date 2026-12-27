@@ -874,7 +874,9 @@
         transform-origin: 0 0;
         filter: drop-shadow(0 12px 14px #0005);
       }
+      /* Same level as the snow canvas but later in the page, so it is on top. */
       .cap.worn {
+        z-index: 4;
         transform-origin: 50% 90%;
         transform: rotate(var(--tilt));
         filter: drop-shadow(0 5px 5px #0006);
@@ -2585,7 +2587,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         christmas: {
           greeting: "🎄 Merry Christmas",
           colors: ["#b81e2c", "#ff8f8f", "#c4202f", "#8f1420"],
-          perch: ["🎁", "🎄", "🔔"],
+          toys: ["🎁", "🎄", "🔔"],
           garland: ["bulb", "#ff3b3b", "#ffc93d", "#27c267", "#3d9bff"],
           santa: true,
           cap: true,
@@ -2696,6 +2698,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <circle cx="109" cy="58" r="11" fill="#fff"/>
         <circle cx="112" cy="61" r="6" fill="#dfe6f3"/>
       </svg>`;
+      // The cap while it is on the photo; snow settles along its outline.
+      let wornCap = null;
       function addCap() {
         const photo = $(".art img");
         const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2715,16 +2719,52 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           return cap;
         };
         // Where the cap sits on the head, as fractions of the photo.
-        const fit = { x: 0.355, y: -0.085, width: 0.5, tilt: 4 };
+        const fit = { x: 0.355, y: -0.099, width: 0.5, tilt: 4 };
         const worn = make("worn");
         worn.style.setProperty("--tilt", fit.tilt + "deg");
+        const box = () => {
+          const head = photo.getBoundingClientRect();
+          const width = head.width * fit.width;
+          return {
+            left: head.left + head.width * fit.x,
+            top: head.top + head.height * fit.y,
+            width,
+            height: width * (100 / 120),
+          };
+        };
+        // The cap lives outside the profile section, in page coordinates.
         function place() {
-          worn.style.left = photo.offsetLeft + photo.offsetWidth * fit.x + "px";
-          worn.style.top = photo.offsetTop + photo.offsetHeight * fit.y + "px";
-          worn.style.width = photo.offsetWidth * fit.width + "px";
-          worn.style.height = photo.offsetWidth * fit.width * (100 / 120) + "px";
+          const { left, top, width, height } = box();
+          worn.style.left = left + scrollX + "px";
+          worn.style.top = top + scrollY + "px";
+          worn.style.width = width + "px";
+          worn.style.height = height + "px";
         }
         addEventListener("resize", place);
+        if ("ResizeObserver" in window)
+          new ResizeObserver(place).observe(document.body);
+        // Outline points after tilting, as fractions of the cap width.
+        function outline() {
+          const angle = (fit.tilt * Math.PI) / 180;
+          const points = [];
+          for (const shape of [
+            worn.querySelector("path"),
+            worn.querySelector("rect"),
+            worn.querySelector("circle"),
+          ]) {
+            const length = shape.getTotalLength();
+            for (let i = 0; i <= 160; i++) {
+              const point = shape.getPointAtLength((length * i) / 160);
+              const x = point.x / 120 - 0.5;
+              const y = point.y / 120 - 0.75;
+              points.push([
+                0.5 + x * Math.cos(angle) - y * Math.sin(angle),
+                0.75 + x * Math.sin(angle) + y * Math.cos(angle),
+              ]);
+            }
+          }
+          return points;
+        }
         let flying = false;
         button.onclick = () => {
           if (flying) return;
@@ -2733,9 +2773,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           const finish = () => {
             if (!wearing) return;
             place();
-            photo.after(worn);
+            document.body.append(worn);
+            const cap = { element: worn, photo, box, points: outline() };
+            // Snow starts to settle once the landing bounce is over.
+            setTimeout(() => {
+              if (worn.isConnected) wornCap = cap;
+            }, 700);
           };
           worn.remove();
+          wornCap = null;
           if (still.matches) return finish();
           flying = true;
           if (wearing) scrollTo({ top: 0, behavior: "smooth" });
@@ -2956,6 +3002,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           item.vy *= drag;
         }
 
+        // Depth of settled snow on an element; replaced when it snows.
+        let snowDepth = () => 0;
+
         // Snow reacts to the pointer, settles on elements and packs into balls.
         function createSnow() {
           const STEP = 4;
@@ -2991,11 +3040,53 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             limits: [],
             visible: false,
           }));
+          let capPile = null;
+          function syncCap() {
+            if (capPile?.cap === (wornCap ?? undefined)) return;
+            if (capPile) piles.splice(piles.indexOf(capPile), 1);
+            capPile = wornCap && {
+              element: wornCap.element,
+              cap: wornCap,
+              radius: 0,
+              heights: [],
+              limits: [],
+              visible: false,
+            };
+            if (capPile) piles.unshift(capPile);
+          }
+          // Highest cap point for every column, and how much snow it can hold.
+          function measureCap(pile, box) {
+            const xs = pile.cap.points.map(([x]) => x);
+            const start = Math.min(...xs);
+            pile.left = box.left + start * box.width;
+            pile.top = box.top;
+            pile.width = (Math.max(...xs) - start) * box.width;
+            const count = Math.ceil(pile.width / STEP) + 1;
+            if (pile.heights.length === count) return;
+            const outline = Array(count).fill(Infinity);
+            for (const [x, y] of pile.cap.points) {
+              const i = Math.round(((x - start) * box.width) / STEP);
+              outline[i] = Math.min(outline[i], y * box.width);
+            }
+            for (let i = 0; i < count; i++)
+              if (outline[i] === Infinity)
+                outline[i] = outline[i - 1] ?? outline.find(Number.isFinite);
+            // Slightly inside the cap, so its edge stays clean without snow.
+            pile.outline = outline.map((y) => y + 2.5);
+            pile.limits = outline.map((y, i) => {
+              const before = outline[Math.max(0, i - 1)];
+              const after = outline[Math.min(count - 1, i + 1)];
+              const slope = (after - before) / (2 * STEP);
+              return 11 / (1 + slope * slope);
+            });
+            pile.heights = pile.limits.map(() => 0);
+          }
           // Read positions every frame so snow follows scrolling and hovering.
           function measure(pile) {
             const rect = pile.element.getBoundingClientRect();
             pile.visible =
               rect.width > 0 && rect.bottom > 0 && rect.top < height + 20;
+            if (pile.cap) return measureCap(pile, pile.cap.box());
             if (!pile.visible) return;
             pile.left = rect.left;
             pile.top = rect.top;
@@ -3017,6 +3108,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           }
           // Top edge of the element at a column, following its rounded corners.
           function edgeY(pile, i) {
+            if (pile.outline) return pile.top + pile.outline[i];
             const x = Math.min(i * STEP, pile.width);
             const inset = pile.radius - Math.min(x, pile.width - x);
             return inset <= 0
@@ -3047,11 +3139,22 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               if (!pile.visible) continue;
               const i = columnAt(pile, x);
               if (i < 0) continue;
+              // The cap shelters the part of the photo behind it.
+              if (
+                capPile &&
+                pile.element === capPile.cap.photo &&
+                columnAt(capPile, x) >= 0
+              )
+                continue;
               const surface = edgeY(pile, i) - pile.heights[i];
               if (fromY <= surface + 3 && toY >= surface) return pile;
             }
             return null;
           }
+          snowDepth = (element, x) => {
+            const pile = piles.find((item) => item.element === element);
+            return pile?.visible ? pile.heights[columnAt(pile, x)] || 0 : 0;
+          };
           function pileNear(x, y) {
             return piles.find((pile) => {
               if (!pile.visible) return false;
@@ -3231,6 +3334,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           return function drawSnow(dt, time) {
             const colors =
               document.documentElement.dataset.theme === "dark" ? dark : light;
+            syncCap();
             piles.forEach(measure);
 
             for (const flake of flakes) moveFlake(flake, dt, time);
@@ -3541,7 +3645,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               const rect = card.getBoundingClientRect();
               if (!rect.width || rect.top < 0 || rect.top > height + 30) return;
               const x = rect.right - 38;
-              const y = rect.top - 9;
+              const y = rect.top - 10 - snowDepth(card, x) * 0.9;
               if (glow) {
                 const flicker = 0.75 + 0.25 * Math.sin(time * 7 + i * 2.3);
                 const light = ctx.createRadialGradient(x, y - 6, 0, x, y - 6, 34);
@@ -3554,6 +3658,250 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               ctx.globalAlpha = 1;
               emoji(symbols[i % symbols.length], x, y, 24);
             });
+          };
+        }
+
+        // Notes of a small bell, built in code so no sound file is needed.
+        let audio;
+        function ring(strength) {
+          // Browsers only allow sound after the visitor has clicked or typed.
+          if (navigator.userActivation?.hasBeenActive === false) return;
+          try {
+            audio ||= new AudioContext();
+            audio.resume();
+            const now = audio.currentTime;
+            const partials = [
+              [1, 0.5, 1.6],
+              [2.01, 0.3, 1.1],
+              [2.99, 0.22, 0.8],
+              [4.2, 0.12, 0.5],
+              [5.4, 0.07, 0.3],
+            ];
+            for (const [ratio, level, length] of partials) {
+              const tone = audio.createOscillator();
+              const volume = audio.createGain();
+              tone.frequency.value = 1175 * ratio;
+              volume.gain.setValueAtTime(0.0001, now);
+              volume.gain.exponentialRampToValueAtTime(
+                level * strength * 0.35,
+                now + 0.006,
+              );
+              volume.gain.exponentialRampToValueAtTime(0.0001, now + length);
+              tone.connect(volume).connect(audio.destination);
+              tone.start(now);
+              tone.stop(now + length);
+            }
+          } catch {}
+        }
+
+        // Gifts, trees and bells: pushed by the pointer, they fall off cards.
+        function createToys(symbols) {
+          const SIZE = 28;
+          const SEAT = 11;
+          const FALL = 45;
+          const GRAVITY = 1200;
+          const cards = all(".card");
+          const toys = cards.map((card, i) => ({
+            symbol: symbols[i % symbols.length],
+            home: card,
+          }));
+          const settle = (toy) =>
+            Object.assign(toy, {
+              card: toy.home,
+              // Distance from the left edge; set when the card is measured.
+              offset: null,
+              state: "rest",
+              vx: 0,
+              vy: 0,
+              angle: 0,
+              spin: 0,
+              bounces: 0,
+              grow: 0,
+            });
+          toys.forEach(settle);
+          let bits = [];
+          let scrolled = scrollY;
+          let from = null;
+
+          function burst(toy, colors, count) {
+            for (let i = 0; i < count; i++) {
+              const angle = rand(-Math.PI, 0);
+              const speed = rand(90, 430);
+              bits.push({
+                x: toy.x,
+                y: toy.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                color: pick(colors),
+                length: rand(5, 10),
+                angle: rand(0, TAU),
+                spin: rand(-12, 12),
+                age: 0,
+                life: rand(1.1, 2),
+              });
+            }
+          }
+          function leave(toy, wait) {
+            toy.state = "gone";
+            toy.wait = wait;
+          }
+          // The pointer path since the last frame, so fast swipes also hit.
+          function touched(toy) {
+            if (!pointer.seen || !from) return false;
+            const dx = pointer.x - from.x;
+            const dy = pointer.y - from.y;
+            const length = dx * dx + dy * dy;
+            if (!length) return false;
+            const along = Math.max(
+              0,
+              Math.min(
+                1,
+                ((toy.x - from.x) * dx + (toy.y - from.y) * dy) / length,
+              ),
+            );
+            const nearX = from.x + dx * along - toy.x;
+            const nearY = from.y + dy * along - toy.y;
+            return Math.hypot(nearX, nearY) < SIZE * 0.8;
+          }
+          function push(toy) {
+            const limit = (v) => Math.max(-620, Math.min(620, v));
+            // Slow movement still nudges the toy along.
+            const nudge = Math.sign(pointer.x - from.x) * 60;
+            toy.vx = limit(pointer.vx * 0.7 + nudge);
+            toy.spin = toy.vx / 90;
+            if (pointer.vy < -260) {
+              toy.vy = limit(pointer.vy * 0.7);
+              if (toy.state === "rest") drop(toy);
+            }
+          }
+          function drop(toy) {
+            toy.state = "air";
+            toy.peak = toy.y;
+          }
+          function rest(toy, dt) {
+            const rect = toy.card.getBoundingClientRect();
+            toy.shown = rect.width > 0 && rect.top > -20 && rect.top < height + 40;
+            if (!toy.shown) return;
+            toy.offset ??= rect.width - 38;
+            // Follow the card if it became narrower while nothing was moving.
+            if (!toy.vx) toy.offset = Math.min(toy.offset, rect.width - 12);
+            toy.offset += toy.vx * dt;
+            toy.vx *= Math.exp(-3.2 * dt);
+            if (Math.abs(toy.vx) < 4) toy.vx = 0;
+            toy.angle += (Math.max(-0.5, Math.min(0.5, toy.vx / 500)) - toy.angle) * 0.2;
+            toy.x = rect.left + toy.offset;
+            toy.y = rect.top - SEAT - snowDepth(toy.card, toy.x) * 0.75;
+            if (touched(toy)) push(toy);
+            if (toy.offset < 4 || toy.offset > rect.width - 4) {
+              // Nothing underneath any more: keep it clear of the edge.
+              toy.vx += Math.sign(toy.offset - rect.width / 2) * 45;
+              toy.spin = toy.vx / 40;
+              drop(toy);
+            }
+          }
+          function land(toy) {
+            const speed = toy.vy;
+            if (toy.symbol === "🔔") {
+              ring(Math.min(1, 0.35 + speed / 900) * 0.6 ** toy.bounces);
+              if (toy.bounces++ < 3) {
+                toy.vy = -speed * 0.45;
+                toy.vx *= 0.5;
+                return;
+              }
+              burst(toy, ["#ffd34d", "#fff2b0"], 8);
+              return leave(toy, 5);
+            }
+            if (toy.symbol === "🎁")
+              burst(
+                toy,
+                ["#ff3b5c", "#ffc93d", "#27c267", "#3d9bff", "#b05cff", "#ff8ad1"],
+                90,
+              );
+            else burst(toy, ["#1f8f4a", "#2fbf65", "#14683a", "#ffd34d"], 36);
+            leave(toy, 5);
+          }
+          function fall(toy, dt) {
+            toy.shown = true;
+            if (touched(toy)) push(toy);
+            const before = toy.y + SEAT;
+            toy.vy += GRAVITY * dt;
+            toy.x += toy.vx * dt;
+            toy.y += toy.vy * dt;
+            toy.angle += toy.spin * dt;
+            toy.peak = Math.min(toy.peak, toy.y);
+            // Bounce off the sides, so every fall ends on screen.
+            if (toy.x < 16 || toy.x > width - 16) {
+              toy.x = Math.max(16, Math.min(width - 16, toy.x));
+              toy.vx *= -0.5;
+            }
+            if (toy.vy <= 0) return;
+            const after = toy.y + SEAT;
+            if (after >= height - 4) {
+              toy.y = height - 4 - SEAT;
+              return land(toy);
+            }
+            for (const card of cards) {
+              const rect = card.getBoundingClientRect();
+              if (!rect.width || toy.x < rect.left || toy.x > rect.right) continue;
+              const top = rect.top - snowDepth(card, toy.x) * 0.75;
+              if (before > top + 4 || after < top) continue;
+              toy.y = top - SEAT;
+              // A short hop lands safely; a real fall breaks the toy.
+              if (!toy.bounces && toy.y - toy.peak < FALL)
+                Object.assign(toy, {
+                  card,
+                  offset: toy.x - rect.left,
+                  state: "rest",
+                  angle: 0,
+                  vy: 0,
+                });
+              else land(toy);
+              return;
+            }
+          }
+
+          return (dt) => {
+            // Things in the air belong to the page, so they scroll with it.
+            const shift = scrolled - scrollY;
+            scrolled = scrollY;
+            for (const toy of toys) {
+              if (toy.state === "gone") {
+                if ((toy.wait -= dt) <= 0) settle(toy);
+                continue;
+              }
+              if (toy.state === "rest") rest(toy, dt);
+              else {
+                toy.y += shift;
+                toy.peak += shift;
+                fall(toy, dt);
+              }
+              if (toy.state === "gone" || !toy.shown) continue;
+              toy.grow = Math.min(1, toy.grow + dt * 3);
+              ctx.globalAlpha = 1;
+              emoji(toy.symbol, toy.x, toy.y, SIZE * toy.grow, toy.angle);
+            }
+            from = pointer.seen ? { x: pointer.x, y: pointer.y } : null;
+
+            bits = bits.filter((bit) => (bit.age += dt) < bit.life);
+            const drag = Math.exp(-1.1 * dt);
+            ctx.lineWidth = 3.4;
+            ctx.lineCap = "round";
+            for (const bit of bits) {
+              bit.vx *= drag;
+              bit.vy = bit.vy * drag + 520 * dt;
+              bit.x += bit.vx * dt;
+              bit.y += bit.vy * dt + shift;
+              bit.angle += bit.spin * dt;
+              const dx = (Math.cos(bit.angle) * bit.length) / 2;
+              const dy = (Math.sin(bit.angle) * bit.length) / 2;
+              ctx.globalAlpha = 1 - (bit.age / bit.life) ** 3;
+              ctx.strokeStyle = bit.color;
+              ctx.beginPath();
+              ctx.moveTo(bit.x - dx, bit.y - dy);
+              ctx.lineTo(bit.x + dx, bit.y + dy);
+              ctx.stroke();
+            }
+            ctx.lineCap = "butt";
           };
         }
 
@@ -3657,13 +4005,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
         const layers = [];
         if (theme.garland) layers.push(createGarland(theme.garland));
+        // Drawn before the snow, so decorations stand in it.
+        if (theme.perch) layers.push(createPerch(theme.perch, theme.glow));
+        if (theme.toys) layers.push(createToys(theme.toys));
         if (winter) layers.push(createSnow());
         if (theme.holi || theme.bursts) layers.push(drawColors);
         if (theme.confetti) layers.push(createConfetti(theme.confetti));
         if (theme.fall) layers.push(createDrift(theme.fall, 1));
         if (theme.rise) layers.push(createDrift(theme.rise, -1));
         if (theme.droplets) layers.push(createDroplets());
-        if (theme.perch) layers.push(createPerch(theme.perch, theme.glow));
         if (theme.shells) layers.push(createShells(theme.shells));
         if (theme.santa) layers.push(createSanta());
 
