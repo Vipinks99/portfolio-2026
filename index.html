@@ -3852,13 +3852,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             .then((buffer) => (clips[name] = buffer))
             .catch(() => {});
         }
-        function speak(name, backup) {
+        // `boost` evens out clips that were recorded quietly.
+        function speak(name, backup, boost = 1) {
           const out = speaker();
           if (out && clips[name]) {
             playing?.stop();
             playing = out.createBufferSource();
             playing.buffer = clips[name];
-            playing.connect(out.destination);
+            const volume = out.createGain();
+            volume.gain.value = boost;
+            playing.connect(volume).connect(out.destination);
             playing.start();
             return;
           }
@@ -4178,7 +4181,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         // A click in front of the reindeer makes them crash: Santa flies off,
         // gets angry, throws a gift that explodes, and climbs back in.
         function createSanta() {
-          const LENGTH = { crash: 0.95, hurt: 0.5, angry: 3.1, throw: 0.85, calm: 0.9, back: 0.95, cheer: 3.4 };
+          // Seconds per step. The scream clip runs through "scream" and "throw",
+          // so it ends as the gift explodes.
+          const LENGTH = {
+            crash: 0.95,
+            hurt: 0.5,
+            angry: 3.1,
+            scream: 2.7,
+            throw: 0.85,
+            calm: 0.9,
+            later: 2.2,
+            back: 0.95,
+            cheer: 3.7,
+          };
           const cards = all(".card");
           const cap = new Image();
           cap.src =
@@ -4206,6 +4221,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           loadClip("bone-crack.mp3");
           loadClip("santa-happy.mp3");
           loadClip("santa-angry.mp3");
+          loadClip("santa-scream.mp3");
+          loadClip("moments-later.mp3");
           // Backup voices load in the background, so ask for them early.
           window.speechSynthesis?.getVoices();
 
@@ -4279,7 +4296,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               );
               enter("angry");
             } else if (state === "angry") {
-              growl();
+              speak("santa-scream.mp3", growl, 2);
+              enter("scream");
+            } else if (state === "scream") {
               enter("throw");
             } else if (state === "throw") {
               const { x: cx, y: cy } = middle();
@@ -4294,7 +4313,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 age: 0,
               }));
               enter("calm");
-            } else if (state === "calm") enter("back");
+            } else if (state === "calm") {
+              speak("moments-later.mp3", () => say("A few moments later", 1, 0.85), 1.8);
+              enter("later");
+            } else if (state === "later") enter("back");
             else if (state === "back") {
               block = null;
               cheer();
@@ -4491,12 +4513,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               ctx.fill();
             }
             ctx.globalAlpha = 1;
-            if (state === "angry" || state === "throw")
-              drawAngry(santa, Math.sin(time * 45) * (state === "angry" ? 2.2 : 0.8));
+            const shake = { angry: 2.2, scream: 4, throw: 0.8 }[state];
+            if (shake) drawAngry(santa, Math.sin(time * 45) * shake);
             else emoji("🎅", santa.x, santa.y, size * 0.85, turn);
             emoji("🛷", x + long, path(long) + size * 0.2, size * 1.15);
 
             if (state === "angry") drawBubble("Are you out of your mind?! 😤", santa, "#c4202f");
+            if (state === "scream") drawBubble("AAAARGH!!! 🤬", santa, "#c4202f");
+            if (state === "later") drawBubble("A few moments later… ⏳", santa, "#1f4f8f");
             if (state === "throw") {
               const parcel = jump(santa, middle(), k, height * 0.16);
               emoji("🎁", parcel.x, parcel.y, size * (0.6 + k * 1.6), k * TAU * 2);
