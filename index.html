@@ -4186,6 +4186,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           const LENGTH = {
             crash: 0.95,
             hurt: 0.5,
+            who: 1.1,
             angry: 3.1,
             scream: 2.7,
             throw: 0.85,
@@ -4220,6 +4221,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           let cursor = "";
           loadClip("bone-crack.mp3");
           loadClip("santa-happy.mp3");
+          loadClip("koun-hai-re.mp3");
           loadClip("santa-angry.mp3");
           loadClip("santa-scream.mp3");
           loadClip("moments-later.mp3");
@@ -4291,6 +4293,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               speak("bone-crack.mp3", () => thud(0.9, 2200, 0.2));
               enter("hurt");
             } else if (state === "hurt") {
+              speak("koun-hai-re.mp3", () => say("Kaun hai re?", 0.1, 1, growl), 1.6);
+              enter("who");
+            } else if (state === "who") {
               speak("santa-angry.mp3", () =>
                 say("Are you out of your mind?", 0.1, 1.15, growl),
               );
@@ -4513,11 +4518,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               ctx.fill();
             }
             ctx.globalAlpha = 1;
-            const shake = { angry: 2.2, scream: 4, throw: 0.8 }[state];
+            const shake = { who: 1.2, angry: 2.2, scream: 4, throw: 0.8 }[state];
             if (shake) drawAngry(santa, Math.sin(time * 45) * shake);
             else emoji("🎅", santa.x, santa.y, size * 0.85, turn);
             emoji("🛷", x + long, path(long) + size * 0.2, size * 1.15);
 
+            if (state === "who") drawBubble("Koun hai re?! 😠", santa, "#c4202f");
             if (state === "angry") drawBubble("Are you out of your mind?! 😤", santa, "#c4202f");
             if (state === "scream") drawBubble("AAAARGH!!! 🤬", santa, "#c4202f");
             if (state === "later") drawBubble("A few moments later… ⏳", santa, "#1f4f8f");
