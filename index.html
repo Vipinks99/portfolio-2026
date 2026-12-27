@@ -660,6 +660,32 @@
         height: 100%;
         pointer-events: none;
       }
+      /* Santa's words stay above everything, including the header. */
+      .santa-says {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        padding: 5px 14px;
+        border: 2px solid;
+        border-radius: 14px;
+        background: #fff;
+        font: 700 15px/1.35 system-ui, sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .santa-says::after {
+        content: "";
+        position: absolute;
+        top: calc(100% - 5px);
+        left: var(--tail);
+        width: 10px;
+        height: 10px;
+        border: solid;
+        border-width: 0 2px 2px 0;
+        background: #fff;
+        transform: translateX(-50%) rotate(45deg);
+      }
       /* Blending keeps text readable beneath the colors. */
       #season.colors {
         mix-blend-mode: multiply;
@@ -3006,6 +3032,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
         // Whether Santa reacts to a click at a point; replaced when he flies.
         let santaAt = () => "";
+        // Whether a snowball moving from a point hit Santa; replaced likewise.
+        let santaHit = () => false;
 
         // Depth of settled snow on an element; replaced when it snows.
         let snowDepth = () => 0;
@@ -3344,6 +3372,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           }
           function moveBall(ball, dt) {
             const startX = ball.x;
+            const startY = ball.y;
             const before = ball.y + ball.radius;
             let hit = null;
             let grounded = false;
@@ -3362,6 +3391,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               }
               return false;
             });
+            if (santaHit(ball, startX, startY)) {
+              splat(ball);
+              return false;
+            }
             if (hit) {
               if (hit.y < -0.5)
                 deposit(hit.pile, ball.x, ball.radius * 0.6, ball.radius / 2);
@@ -4181,17 +4214,18 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         // A click in front of the reindeer makes them crash: Santa flies off,
         // gets angry, throws a gift that explodes, and climbs back in.
         function createSanta() {
-          // Seconds per step. The scream clip runs through "scream" and "throw",
-          // so it ends as the gift explodes.
+          // Seconds per step, leaving 0.8s of silence between the sounds.
+          // The scream runs through "scream" and "throw", so it ends as the
+          // gift explodes; "later" runs on while he climbs "back".
           const LENGTH = {
-            crash: 0.95,
-            hurt: 0.5,
-            who: 1.1,
-            angry: 3.1,
+            crash: 1.25,
+            hurt: 1.2,
+            who: 1.5,
+            angry: 3.65,
             scream: 2.7,
             throw: 0.85,
-            calm: 0.9,
-            later: 2.2,
+            calm: 1.3,
+            later: 1.6,
             back: 0.95,
             cheer: 3.7,
           };
@@ -4211,6 +4245,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           let state = "ride";
           let clock = 0;
           let seconds = 0;
+          let ticked = performance.now() / 1000;
           let block = null;
           let landed = null;
           let greeting = 0;
@@ -4219,6 +4254,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           let stars = [];
           let scrolled = scrollY;
           let cursor = "";
+          let pressed = null;
+          const bubble = document.createElement("div");
+          bubble.className = "santa-says";
+          bubble.setAttribute("aria-hidden", "true");
+          bubble.hidden = true;
+          document.body.append(bubble);
           loadClip("bone-crack.mp3");
           loadClip("santa-happy.mp3");
           loadClip("koun-hai-re.mp3");
@@ -4267,8 +4308,53 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               return "sleigh";
             return "";
           };
+          function crash(front) {
+            // He ends up on the ground, clear of the cap button on the left.
+            landed = {
+              x: Math.max(130, Math.min(width - size, front - size * 1.9)),
+              y: height - size * 0.75,
+            };
+            thud(0.9, 500, 0.45);
+            sprinkle(front, path(0), ["#fff", "#dfe9ff", "#b9caee"], 40, 300);
+            drop(3);
+            enter("crash");
+          }
+          // Santa, the sleigh and each reindeer can be hit.
+          santaHit = (ball, fromX, fromY) => {
+            if (state !== "ride" || wait > 0) return false;
+            const dx = ball.x - fromX;
+            const dy = ball.y - fromY;
+            const length = dx * dx + dy * dy || 1;
+            const near = (px, py) => {
+              // The closest point on the path, so fast balls cannot skip past.
+              const k = ((px - fromX) * dx + (py - fromY) * dy) / length;
+              const along = Math.max(0, Math.min(1, k));
+              return (
+                Math.hypot(px - fromX - dx * along, py - fromY - dy * along) <
+                ball.radius + size * 0.5
+              );
+            };
+            const long = sleigh();
+            const struck =
+              near(seat().x, seat().y) ||
+              near(x + long, path(long) + size * 0.2) ||
+              [0, 1.2, 2.4].some((place) =>
+                near(x + size * place, path(size * place)),
+              );
+            if (!struck) return false;
+            block = null;
+            crash(x - size * 0.85);
+            return true;
+          };
+          document.addEventListener("pointerdown", (event) => {
+            pressed = { x: event.clientX, y: event.clientY };
+          });
           document.addEventListener("click", (event) => {
             if (event.target.closest?.("a, button, summary")) return;
+            // Letting go of a snowball after a drag is a throw, not a click.
+            const { clientX, clientY } = event;
+            if (pressed && Math.hypot(clientX - pressed.x, clientY - pressed.y) > 10)
+              return;
             const spot = santaAt(event.clientX, event.clientY);
             if (spot === "front")
               block = {
@@ -4365,30 +4451,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             }
           }
           function drawBubble(text, at, color) {
-            ctx.font = "700 15px system-ui, sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            const half = ctx.measureText(text).width / 2 + 14;
-            const bx = Math.max(half + 8, Math.min(width - half - 8, at.x));
-            const by = at.y - size * 1.25;
-            const tail = Math.max(bx - half + 14, Math.min(bx + half - 14, at.x));
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = "#fff";
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(tail - 7, by + 15);
-            ctx.lineTo(tail, by + 26);
-            ctx.lineTo(tail + 7, by + 15);
-            ctx.arcTo(bx + half, by + 15, bx + half, by - 15, 14);
-            ctx.arcTo(bx + half, by - 15, bx - half, by - 15, 14);
-            ctx.arcTo(bx - half, by - 15, bx - half, by + 15, 14);
-            ctx.arcTo(bx - half, by + 15, bx, by + 15, 14);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = color;
-            ctx.fillText(text, bx, by + 1);
+            if (bubble.textContent !== text) {
+              bubble.textContent = text;
+              bubble.style.color = color;
+            }
+            bubble.hidden = false;
+            const wide = bubble.offsetWidth;
+            const left = Math.max(8, Math.min(width - wide - 8, at.x - wide / 2));
+            const top = Math.max(8, at.y - size * 1.25 - 15);
+            const tail = Math.max(16, Math.min(wide - 16, at.x - left));
+            bubble.style.transform = `translate(${left}px, ${top}px)`;
+            bubble.style.setProperty("--tail", `${tail - 2}px`);
           }
           // An angry face with Santa's beard and cap.
           function drawAngry(at, shake) {
@@ -4449,7 +4522,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           }
 
           return (dt, time) => {
+            // Real time, so sounds stay in step when frames are slow.
+            const now = performance.now() / 1000;
+            const passed = now - ticked;
+            ticked = now;
             seconds = time;
+            bubble.hidden = true;
             size = Math.min(46, Math.max(32, width / 26));
             moveGifts(dt);
             drawStars(dt);
@@ -4457,8 +4535,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             if (over !== cursor) root.style.cursor = cursor = over;
             if ((wait -= dt) > 0) return;
 
-            clock += dt;
-            greeting -= dt;
+            clock += passed;
+            greeting -= passed;
             if (state === "ride") {
               x -= 125 * dt;
               if ((nextGift -= dt) <= 0) {
@@ -4466,14 +4544,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 nextGift = rand(1.1, 2.3);
               }
               if (block && x - size * 0.5 <= block.x + size * 0.35) {
-                landed = {
-                  x: Math.max(size * 0.9, block.x - size * 1.9),
-                  y: path(0) + size * 0.35,
-                };
-                thud(0.9, 500, 0.45);
-                sprinkle(block.x, path(0), ["#fff", "#dfe9ff", "#b9caee"], 40, 300);
-                drop(3);
-                enter("crash");
+                crash(block.x);
               } else if (x < -size * 6) {
                 x = width + 40;
                 wait = rand(6, 11);
@@ -4481,6 +4552,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 return;
               }
             } else if (clock >= LENGTH[state]) next();
+            if (landed) landed.y = height - size * 0.75;
 
             const long = sleigh();
             if (block) {
@@ -4497,7 +4569,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             let santa = home;
             let turn = 0;
             if (state === "crash") {
-              santa = jump(home, landed, k, size * 2);
+              // Thrown forward and up, then falling faster and faster.
+              santa = {
+                x: home.x + (landed.x - home.x) * k,
+                y: home.y + (landed.y - home.y) * k ** 3 - Math.sin(k * Math.PI) * size * 1.4,
+              };
               turn = -k * TAU * 2;
             } else if (state === "back") {
               santa = jump(landed, home, k, size * 2.2);
