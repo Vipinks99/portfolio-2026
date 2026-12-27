@@ -840,6 +840,30 @@
           0 0/120px 84px repeat-x;
         animation: waves 5s linear infinite;
       }
+      .clouds,
+      .clouds:before {
+        position: absolute;
+        top: -14px;
+        right: 0;
+        left: -640px;
+        height: 200px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200' fill='%236f86a6'%3E%3Cpath d='M40 96a34 34 0 0 1 8-66 58 58 0 0 1 104-14 44 44 0 0 1 72 22 30 30 0 0 1 2 58ZM356 128a30 30 0 0 1 6-58 48 48 0 0 1 86-18 40 40 0 0 1 70 14 32 32 0 0 1 6 62Z'/%3E%3C/svg%3E")
+          0 0/640px 200px repeat-x;
+        opacity: 0.42;
+        animation: clouds 50s linear infinite;
+      }
+      .clouds:before {
+        content: "";
+        top: -34px;
+        background-position: 300px 0;
+        opacity: 0.7;
+        animation-duration: 32s;
+      }
+      @keyframes clouds {
+        to {
+          transform: translateX(640px);
+        }
+      }
       @keyframes ascend {
         from {
           transform: translateY(760px);
@@ -2563,6 +2587,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           sky: ["sea", "sun"],
           droplets: true,
         },
+        monsoon: {
+          colors: ["#0f6b62", "#7adbcf", "#127a70", "#1d4f7a"],
+          sky: ["clouds"],
+          monsoon: true,
+          perch: ["☔", "🐸", "🌱"],
+        },
         autumn: {
           colors: ["#a13d00", "#ffa35c", "#b84a0a", "#8f2d0d"],
           fall: ["🍂", "🍁", "🍂", "🍁", "🌰"],
@@ -2642,6 +2672,90 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           glow: true,
           garland: ["bulb", "#ff8a00", "#ffc400"],
         },
+        sankranti: {
+          greeting: "🪁 Happy Makar Sankranti & Pongal",
+          colors: ["#a34a00", "#ffc04d", "#b85300", "#a3261f"],
+          sky: ["sun"],
+          kites: ["#e4312b", "#ffb300", "#1c9c5b", "#1f7ae0", "#c2309a", "#ff7a1a"],
+          perch: ["🪁", "🌾", "🍬"],
+          garland: ["marigold"],
+        },
+        shivaratri: {
+          greeting: "🔱 Happy Maha Shivaratri",
+          colors: ["#3a4fb0", "#a9b8ff", "#4256b8", "#2c2f7a"],
+          sky: ["moon crescent"],
+          fall: ["bel", "bel", "🌼"],
+          perch: ["🔱", "🪔", "🕉️"],
+          glow: true,
+          garland: ["bulb", "#8fa8ff", "#ffffff", "#f7c948"],
+        },
+        ramnavami: {
+          greeting: "🏹 Happy Rama Navami",
+          colors: ["#b03f00", "#ffb066", "#c24a00", "#a3261f"],
+          sky: ["sun"],
+          fall: ["marigold", "🌸", "marigold"],
+          perch: ["🏹", "🪔", "🚩"],
+          garland: ["marigold"],
+        },
+        rakhi: {
+          greeting: "🎀 Happy Raksha Bandhan",
+          colors: ["#b01f55", "#ff9dbd", "#c22560", "#8a2a80"],
+          fall: ["rakhi", "🌸", "rakhi"],
+          perch: ["rakhi", "🎁", "🍬"],
+          garland: ["flag", "#e0356f", "#ffb300", "#8a2a80", "#ff7a1a"],
+        },
+        janmashtami: {
+          greeting: "🦚 Happy Krishna Janmashtami",
+          colors: ["#0b5f8a", "#7fd4f5", "#0d6a99", "#1f3f95"],
+          sky: ["moon"],
+          fall: ["feather"],
+          perch: ["matki", "🦚", "🪔"],
+          garland: ["marigold"],
+        },
+        ganesh: {
+          greeting: "🌺 Happy Ganesh Chaturthi",
+          colors: ["#b02a12", "#ff9f85", "#c4320f", "#96221c"],
+          fall: ["🌺", "marigold"],
+          perch: ["modak", "🌺", "🪔"],
+          glow: true,
+          garland: ["marigold"],
+        },
+        navratri: {
+          greeting: "🪔 Happy Navratri",
+          colors: ["#a3186f", "#ff9be0", "#b81f7c", "#6a2aa8"],
+          fall: ["dandiya", "marigold", "dandiya"],
+          perch: ["dandiya", "🪔", "🥁"],
+          // One color for each night.
+          garland: [
+            "flag",
+            "#ff8a00",
+            "#ffffff",
+            "#e4312b",
+            "#2456d6",
+            "#ffcf1f",
+            "#1c9c5b",
+            "#9aa0ad",
+            "#8f43ff",
+            "#0fa3a3",
+          ],
+        },
+        dussehra: {
+          greeting: "🏹 Happy Dussehra",
+          colors: ["#a83a00", "#ffb257", "#bd4500", "#8f1d1d"],
+          shells: ["", "#ff7a1a", "#ffd23f", "#ff3b30", "#ffb300"],
+          perch: ["🏹", "🪔", "marigold"],
+          glow: true,
+          garland: ["marigold"],
+        },
+        karwachauth: {
+          greeting: "🌕 Happy Karwa Chauth",
+          colors: ["#a81f3a", "#ff9aa8", "#ba2440", "#7a1d4f"],
+          sky: ["moon"],
+          rise: ["✨"],
+          perch: ["sieve", "🪔", "matki"],
+          glow: true,
+          garland: ["bulb", "#ff3b57", "#ffc93d"],
+        },
         halloween: {
           greeting: "🎃 Happy Halloween",
           colors: ["#a33d00", "#ff9d4d", "#b84300", "#5b2a9d"],
@@ -2682,19 +2796,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           countdown: true,
         },
       };
-      // Lakshmi Puja dates as [month, day]; no browser calendar provides them.
-      const DIWALI = {
-        2026: [11, 8],
-        2027: [10, 29],
-        2028: [10, 17],
-        2029: [11, 5],
-        2030: [10, 26],
-        2031: [11, 14],
-        2032: [11, 2],
-        2033: [10, 22],
-        2034: [11, 10],
-        2035: [10, 30],
-      };
+      // Hindu festivals follow the Moon, which no browser calendar covers. Each
+      // row: theme, first and last day around the main day, then the main day
+      // (month * 100 + day, in India) for every year from 2026 to 2035.
+      const HINDU = [
+        ["shivaratri", 0, 1, [215, 306, 223, 211, 302, 220, 310, 227, 217, 308]],
+        ["holi", -1, 1, [304, 322, 311, 301, 320, 309, 327, 316, 305, 324]],
+        ["ramnavami", 0, 1, [326, 415, 403, 422, 412, 401, 418, 407, 328, 416]],
+        ["rakhi", -1, 1, [828, 817, 805, 823, 813, 802, 820, 810, 829, 818]],
+        ["janmashtami", 0, 1, [904, 824, 813, 831, 820, 809, 827, 817, 905, 826]],
+        ["ganesh", 0, 9, [914, 904, 823, 911, 901, 920, 908, 828, 916, 905]],
+        // Visarjan, the last day of Ganesh Chaturthi.
+        ["ganesh", -1, 0, [925, 914, 902, 921, 910, 929, 918, 908, 927, 916]],
+        ["dussehra", 0, 0, [1020, 1009, 927, 1016, 1006, 1025, 1014, 1003, 1022, 1011]],
+        ["navratri", 0, 8, [1011, 930, 919, 1008, 928, 1017, 1005, 924, 1013, 1002]],
+        ["karwachauth", 0, 0, [1029, 1018, 1007, 1026, 1015, 1102, 1021, 1011, 1030, 1020]],
+        ["diwali", -2, 2, [1108, 1029, 1017, 1105, 1026, 1114, 1102, 1022, 1110, 1030]],
+      ];
       // Lunar New Year; browsers' own calendars disagree by a day in some years.
       const LUNAR = {
         2026: [2, 17],
@@ -2755,10 +2873,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (within(101, 103))
           return found("newyear", "🎉 Happy New Year " + year);
 
-        // Halloween keeps its own day even when Diwali falls in the same week.
-        if (within(1031, 1031)) return found("halloween");
-        if (DIWALI[year] && Math.abs(daysFrom(at(...DIWALI[year]))) <= 2)
-          return found("diwali");
+        // Hindu festivals come before any other festival on the same day.
+        if (within(114, 115)) return found("sankranti");
+        for (const [id, first, last, dates] of HINDU) {
+          const date = dates[year - 2026];
+          if (!date) continue;
+          const days = daysFrom(at(Math.floor(date / 100), date % 100));
+          if (days >= first && days <= last) return found(id);
+        }
         if (near("islamic-umalqura", "10", 1, 0, 2)) return found("eid");
         // Carnival can overlap the 15-day Lunar New Year: the eve and first
         // days belong to Lunar New Year, then Carnival takes its own days.
@@ -2782,13 +2904,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         const opening = 16 + ((6 - at(9, 16).getDay() + 7) % 7);
         const closing = 1 + ((7 - at(10, 1).getDay()) % 7);
         if (within(900 + opening, 1000 + closing)) return found("oktoberfest");
-        if (within(1025, 1030)) return found("halloween");
+        if (within(1025, 1031)) return found("halloween");
         if (within(1101, 1102)) return found("muertos");
         // Hanukkah starts on the evening before 25 Kislev.
         if (month > 10 && near("hebrew", "Kislev", 25, -1, 7))
           return found("hanukkah");
         if (winter) return found("winter");
-        return found(month < 6 ? "spring" : month < 9 ? "summer" : "autumn");
+        if (month < 6) return found("spring");
+        // The rains reach North India around July and leave in late September.
+        return found(month < 7 ? "summer" : month < 10 ? "monsoon" : "autumn");
       }
 
       const CAP = `<svg viewBox="0 0 120 100" aria-hidden="true">
@@ -2987,6 +3111,129 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (!seen) show();
       }
 
+      // Festival objects without a common emoji, painted in a 128px square.
+      const ART = (() => {
+        const TAU = Math.PI * 2;
+        const oval = (pen, color, x, y, rx, ry = rx, angle = 0) => {
+          pen.fillStyle = color;
+          pen.beginPath();
+          pen.ellipse(x, y, rx, ry, angle, 0, TAU);
+          pen.fill();
+        };
+        const shape = (pen, color, path) => {
+          pen.fillStyle = color;
+          pen.fill(new Path2D(path));
+        };
+        const line = (pen, color, width, path) => {
+          pen.strokeStyle = color;
+          pen.lineWidth = width;
+          pen.lineCap = "round";
+          pen.stroke(new Path2D(path));
+        };
+        const petals = (pen, color, count, reach, rx, ry) => {
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * TAU;
+            const x = 64 + Math.cos(angle) * reach;
+            oval(pen, color, x, 64 + Math.sin(angle) * reach, rx, ry, angle);
+          }
+        };
+        return {
+          marigold(pen) {
+            petals(pen, "#d95f00", 14, 40, 15, 11);
+            petals(pen, "#f57c00", 12, 29, 14, 10);
+            petals(pen, "#ff9d1c", 9, 17, 12, 9);
+            oval(pen, "#ffc04a", 64, 64, 11);
+          },
+          leaf(pen) {
+            shape(pen, "#2e8b3d", "M64 6C92 40 90 88 64 122C38 88 36 40 64 6Z");
+            line(pen, "#a5d68a", 3, "M64 16V108");
+          },
+          bel(pen) {
+            line(pen, "#4f7a2a", 5, "M64 70V120");
+            shape(pen, "#3f9a45", "M64 76C40 54 44 22 64 4C84 22 88 54 64 76Z");
+            shape(pen, "#2f8339", "M62 78C36 86 14 76 6 54C34 46 56 56 62 78Z");
+            shape(pen, "#2f8339", "M66 78C92 86 114 76 122 54C94 46 72 56 66 78Z");
+            line(pen, "#b9e08f", 2.5, "M64 16V70M16 58L58 76M112 58L70 76");
+          },
+          rakhi(pen) {
+            line(pen, "#d81f4a", 7, "M2 70C24 56 34 74 64 64S104 56 126 58");
+            line(pen, "#ffc93d", 2.5, "M2 70C24 56 34 74 64 64S104 56 126 58");
+            petals(pen, "#ffb300", 12, 32, 12, 8);
+            petals(pen, "#e0245e", 10, 21, 12, 8);
+            oval(pen, "#ffd866", 64, 64, 16);
+            petals(pen, "#ffffff", 8, 11, 2.6, 2.6);
+            oval(pen, "#1c8f6a", 64, 64, 6);
+          },
+          feather(pen) {
+            line(pen, "#7a8f3a", 4, "M64 60C62 90 66 108 56 126");
+            shape(pen, "#2f8f4e", "M64 2C100 18 104 62 66 98C24 64 28 18 64 2Z");
+            line(
+              pen,
+              "#8fd06a",
+              2,
+              "M64 92L36 56M64 92L92 56M64 82L36 38M64 82L92 38M62 104L46 92M62 104L78 92",
+            );
+            oval(pen, "#c98a1b", 64, 42, 23, 27);
+            oval(pen, "#18b7bd", 64, 45, 17, 20);
+            oval(pen, "#17329b", 64, 49, 11, 13);
+          },
+          matki(pen) {
+            shape(
+              pen,
+              "#b85a2b",
+              "M42 40C10 54 8 104 44 120H84C120 104 118 54 86 40Z",
+            );
+            shape(pen, "#fff8e6", "M38 36C36 14 54 20 60 10C72 18 92 12 90 36Z");
+            shape(pen, "#8f3f1a", "M34 34H94V44H34Z");
+            line(pen, "#ffd866", 4, "M21 66L34 78L47 66L60 78L73 66L86 78L99 66L107 74");
+            line(pen, "#ffffff", 4, "M22 92C48 102 80 102 106 92");
+          },
+          modak(pen) {
+            shape(
+              pen,
+              "#ffe9b8",
+              "M64 6C70 32 114 50 112 88C110 116 88 122 64 122S18 116 16 88C14 50 58 32 64 6Z",
+            );
+            line(
+              pen,
+              "#d9a54a",
+              4,
+              "M64 16V116M60 26C42 52 34 80 42 114M68 26C86 52 94 80 86 114",
+            );
+          },
+          dandiya(pen) {
+            for (const angle of [0.72, -0.72]) {
+              pen.save();
+              pen.translate(64, 64);
+              pen.rotate(angle);
+              ["#e4312b", "#ffc93d", "#1c9c5b", "#ffc93d", "#c2309a", "#ffc93d", "#1f7ae0"].forEach(
+                (color, i) => {
+                  pen.fillStyle = color;
+                  pen.fillRect(-6, -60 + i * 17.2, 12, 17.4);
+                },
+              );
+              pen.restore();
+            }
+          },
+          sieve(pen) {
+            oval(pen, "#8f1d3a", 64, 64, 58);
+            oval(pen, "#ffc93d", 64, 64, 51);
+            oval(pen, "#fff6d8", 64, 64, 44);
+            pen.save();
+            pen.beginPath();
+            pen.arc(64, 64, 44, 0, TAU);
+            pen.clip();
+            line(
+              pen,
+              "#b98a5a",
+              2.5,
+              "M34 10V118M49 10V118M64 10V118M79 10V118M94 10V118M10 34H118M10 49H118M10 64H118M10 79H118M10 94H118",
+            );
+            pen.restore();
+          },
+        };
+      })();
+
       function startSeason() {
         const { id, winter, greeting } = seasonFor(new Date());
         const theme = THEMES[id];
@@ -3056,10 +3303,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             sprite = sprites[symbol] = document.createElement("canvas");
             sprite.width = sprite.height = 128;
             const pen = sprite.getContext("2d");
-            pen.font = "96px system-ui, sans-serif";
-            pen.textAlign = "center";
-            pen.textBaseline = "middle";
-            pen.fillText(symbol, 64, 70);
+            if (ART[symbol]) ART[symbol](pen);
+            else {
+              pen.font = "96px system-ui, sans-serif";
+              pen.textAlign = "center";
+              pen.textBaseline = "middle";
+              pen.fillText(symbol, 64, 70);
+            }
           }
           const box = size * 1.33;
           ctx.save();
@@ -3797,7 +4047,262 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
         }
 
-        // Lights or flags strung below the header.
+        // Monsoon weather: steady rain, then a gale, then a thunderstorm.
+        function createMonsoon() {
+          const PHASES = [
+            { length: 12, wind: 70, rain: 0.6, gust: 0 },
+            { length: 11, wind: 640, rain: 0.35, gust: 1 },
+            { length: 16, wind: 220, rain: 1, gust: 0, storm: true },
+          ];
+          const CYCLE = PHASES.reduce((sum, phase) => sum + phase.length, 0);
+          const surfaces = all(".card, .btn, .pill, .art img");
+          const header = $("header");
+          const drops = Array.from(
+            { length: Math.min(320, Math.max(120, width / 4)) },
+            () => ({
+              x: rand(0, width),
+              y: rand(0, height),
+              vx: 0,
+              vy: 0,
+              speed: rand(620, 980),
+              lands: Math.random() < 0.45,
+            }),
+          );
+          const leaves = Array.from({ length: width < 600 ? 9 : 18 }, () => ({
+            symbol: pick(["🍃", "🍂", "🍃", "leaf"]),
+            x: rand(0, width),
+            y: rand(0, height),
+            vx: 0,
+            vy: 0,
+            size: rand(15, 26),
+            pace: rand(0.6, 1.1),
+            phase: rand(0, TAU),
+          }));
+          const gusts = Array.from({ length: 6 }, () => ({
+            x: rand(-300, width),
+            y: rand(0.12, 0.9),
+            length: rand(130, 260),
+            pace: rand(1.1, 1.6),
+          }));
+          let splashes = [];
+          let bolt = null;
+          let nextBolt = 0;
+          // Current weather; it eases towards the phase, so changes are gradual.
+          const now = { wind: 70, rain: 0.6, gust: 0 };
+
+          function strike() {
+            const top = header.getBoundingClientRect().bottom;
+            const paths = [];
+            const grow = (x, y, end, lean, main) => {
+              const path = [[x, y]];
+              while (y < end) {
+                x += rand(-30, 30) + lean;
+                y += rand(16, 38);
+                path.push([x, y]);
+                if (main && Math.random() < 0.22)
+                  grow(x, y, y + rand(50, 130), rand(-26, 26), false);
+              }
+              paths.push({ path, width: main ? 3.2 : 1.5 });
+            };
+            const x = rand(width * 0.08, width * 0.92);
+            grow(x, top, height * rand(0.45, 0.8), rand(-5, 5), true);
+            return { paths, age: 0 };
+          }
+
+          return (dt, time) => {
+            const dark = root.dataset.theme === "dark";
+            let clock = time % CYCLE;
+            const phase = PHASES.find((item) => (clock -= item.length) < 0) || PHASES[0];
+            const ease = 1 - Math.exp(-0.9 * dt);
+            for (const key in now) now[key] += (phase[key] - now[key]) * ease;
+            const wind = now.wind * (1 + 0.25 * Math.sin(time * 1.7));
+
+            // One soft flash per strike, never a rapid flicker.
+            if (phase.storm && time >= nextBolt) {
+              if (nextBolt) bolt = strike();
+              nextBolt = time + rand(2.6, 4.8);
+            }
+            if (bolt && (bolt.age += dt) > 0.7) bolt = null;
+            if (bolt) {
+              const fade = 1 - bolt.age / 0.7;
+              ctx.globalAlpha = 0.2 * fade * fade;
+              ctx.fillStyle = dark ? "#cfe0ff" : "#5a6fa8";
+              ctx.fillRect(0, 0, width, height);
+              ctx.lineJoin = "round";
+              for (const { path, width: thickness } of bolt.paths)
+                for (const [color, scale, alpha] of [
+                  ["#8fa8ff", 5, 0.3],
+                  [dark ? "#ffffff" : "#5b4be0", 1, 1],
+                ]) {
+                  ctx.globalAlpha = alpha * fade;
+                  ctx.strokeStyle = color;
+                  ctx.lineWidth = thickness * scale;
+                  ctx.beginPath();
+                  for (const [x, y] of path) ctx.lineTo(x, y);
+                  ctx.stroke();
+                }
+            }
+
+            const ground = surfaces
+              .map((element) => element.getBoundingClientRect())
+              .filter((box) => box.width && box.top > 0 && box.top < height);
+            const active = drops.length * now.rain;
+            const reset = (drop) => {
+              // Start upwind, so slanted rain still covers the whole page.
+              drop.x = rand(-wind * 0.9, width + 20);
+              drop.y = rand(-60, -10);
+              drop.vx = drop.vy = 0;
+            };
+            ctx.strokeStyle = dark ? "#a9d4f5" : "#3f7fb5";
+            ctx.lineWidth = 1.3;
+            ctx.globalAlpha = 0.5;
+            ctx.beginPath();
+            drops.forEach((drop, i) => {
+              if (i > active && drop.y < 0) return;
+              blow(drop, dt);
+              const vx = wind + drop.vx;
+              const vy = drop.speed + drop.vy;
+              const before = drop.y;
+              drop.x += vx * dt;
+              drop.y += vy * dt;
+              const hit =
+                drop.lands &&
+                ground.find(
+                  ({ top, left, right }) =>
+                    before < top && drop.y >= top && drop.x > left + 8 && drop.x < right - 8,
+                );
+              if (hit || drop.y > height) {
+                splashes.push({ x: drop.x, y: hit ? hit.top : height, age: 0 });
+                reset(drop);
+                return;
+              }
+              ctx.moveTo(drop.x, drop.y);
+              ctx.lineTo(drop.x - vx * 0.02, drop.y - vy * 0.02);
+            });
+            ctx.stroke();
+
+            splashes = splashes.filter((splash) => (splash.age += dt) < 0.32);
+            ctx.lineWidth = 1.2;
+            for (const { x, y, age } of splashes) {
+              const spread = age / 0.32;
+              ctx.globalAlpha = 0.6 * (1 - spread);
+              ctx.beginPath();
+              for (const side of [-1, 1]) {
+                ctx.moveTo(x + side * (2 + spread * 5), y - 1 - spread * 5);
+                ctx.lineTo(x + side * (4 + spread * 7), y - 2 - spread * 7);
+              }
+              ctx.stroke();
+            }
+
+            if (now.gust < 0.03) return;
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            for (const gust of gusts) {
+              gust.x += wind * gust.pace * dt;
+              if (gust.x > width + 40) {
+                gust.x = -gust.length - rand(20, 400);
+                gust.y = rand(0.12, 0.9);
+              }
+              const { x, length } = gust;
+              const y = gust.y * height;
+              ctx.globalAlpha = 0.4 * now.gust;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.quadraticCurveTo(x + length * 0.5, y + 14, x + length, y - 4);
+              ctx.arc(x + length, y - 16, 12, Math.PI / 2, -Math.PI * 0.8, true);
+              ctx.stroke();
+            }
+            ctx.lineCap = "butt";
+            for (const leaf of leaves) {
+              blow(leaf, dt);
+              leaf.x += (wind * leaf.pace + leaf.vx) * dt;
+              leaf.y += (Math.sin(time * 2.4 + leaf.phase) * 90 + 26 + leaf.vy) * dt;
+              if (leaf.x > width + 30) {
+                leaf.x = -30;
+                leaf.y = rand(0, height * 0.95);
+                leaf.vx = leaf.vy = 0;
+              }
+              ctx.globalAlpha = 0.9 * now.gust;
+              emoji(leaf.symbol, leaf.x, leaf.y, leaf.size, leaf.phase + time * 4 * leaf.pace);
+            }
+          };
+        }
+
+        // Paper kites on strings; they sway, and pointer wind pushes them.
+        function createKites(colors) {
+          const count = Math.min(7, Math.max(4, Math.round(width / 180)));
+          const kites = Array.from({ length: count }, (_, i) => ({
+            home: (i + rand(0.25, 0.75)) / count,
+            level: rand(0.14, 0.62),
+            x: rand(0, width),
+            y: height + 40,
+            vx: 0,
+            vy: 0,
+            size: rand(20, 34),
+            phase: rand(0, TAU),
+            color: colors[i % colors.length],
+            trim: colors[(i + 1) % colors.length],
+          }));
+          return (dt, time) => {
+            for (const kite of kites) {
+              blow(kite, dt);
+              const { phase, size } = kite;
+              const homeX = kite.home * width + Math.sin(time * 0.5 + phase) * 60;
+              const homeY = kite.level * height + Math.sin(time * 0.9 + phase * 2) * 34;
+              const pull = 1 - Math.exp(-0.9 * dt);
+              kite.x += (homeX - kite.x) * pull + kite.vx * dt;
+              kite.y += (homeY - kite.y) * pull + kite.vy * dt;
+              const { x, y } = kite;
+              const angle = Math.sin(time * 1.1 + phase) * 0.28 + 0.2;
+
+              ctx.globalAlpha = 0.45;
+              ctx.strokeStyle = root.dataset.theme === "dark" ? "#c9c9dc" : "#77778c";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.quadraticCurveTo(x - 20, (y + height) / 2 + 60, x - 90, height);
+              ctx.stroke();
+
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(angle);
+              ctx.globalAlpha = 0.9;
+              ctx.fillStyle = kite.color;
+              ctx.beginPath();
+              ctx.moveTo(0, -size);
+              ctx.lineTo(size * 0.86, 0);
+              ctx.lineTo(0, size);
+              ctx.lineTo(-size * 0.86, 0);
+              ctx.fill();
+              ctx.fillStyle = kite.trim;
+              ctx.beginPath();
+              ctx.moveTo(0, -size);
+              ctx.lineTo(size * 0.86, 0);
+              ctx.lineTo(0, 0);
+              ctx.moveTo(0, size);
+              ctx.lineTo(-size * 0.86, 0);
+              ctx.lineTo(0, 0);
+              ctx.fill();
+              ctx.strokeStyle = "#5b3a1e";
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(0, -size);
+              ctx.lineTo(0, size);
+              ctx.moveTo(-size * 0.86, 0);
+              ctx.quadraticCurveTo(0, -size * 0.6, size * 0.86, 0);
+              ctx.stroke();
+              ctx.strokeStyle = kite.color;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              for (let i = 0; i <= 10; i++)
+                ctx.lineTo(Math.sin(time * 4 + phase - i * 0.7) * i * 0.8, size + i * 4);
+              ctx.stroke();
+              ctx.restore();
+            }
+          };
+        }
+
+        // Lights, flags or marigolds strung below the header.
         function createGarland([shape, ...colors]) {
           const header = $("header");
           return (dt, time) => {
@@ -3819,6 +4324,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             for (let i = 0; i < total; i++) {
               const x = ((i + 0.5) / each) * span;
               const y = (at(i) + at(i + 1)) / 2;
+              if (shape === "marigold") {
+                ctx.globalAlpha = 1;
+                if (i % 2) emoji("leaf", x, y + 13, 16);
+                emoji("marigold", x, y + 2, 17);
+                continue;
+              }
               const color = colors[i % colors.length];
               ctx.fillStyle = color;
               if (shape === "bulb") {
@@ -4707,6 +5218,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           for (const type of ["touchend", "click", "keydown"])
             document.addEventListener(type, speaker, { once: true });
         }
+        if (theme.monsoon) layers.push(createMonsoon());
+        if (theme.kites) layers.push(createKites(theme.kites));
         if (winter) layers.push(createSnow());
         if (theme.holi || theme.bursts) layers.push(drawColors);
         if (theme.confetti) layers.push(createConfetti(theme.confetti));
