@@ -3004,6 +3004,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           item.vy *= drag;
         }
 
+        // Whether Santa reacts to a click at a point; replaced when he flies.
+        let santaAt = () => "";
+
         // Depth of settled snow on an element; replaced when it snows.
         let snowDepth = () => 0;
 
@@ -3271,6 +3274,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             const target = event.target;
             if (!(target instanceof Element) || target.closest(interactive))
               return;
+            if (santaAt(event.clientX, event.clientY)) return;
             const ball = ballNear(event.clientX, event.clientY);
             const onPile = ball || pileNear(event.clientX, event.clientY);
             // Touch must start on settled snow so that swiping still scrolls.
@@ -3757,37 +3761,153 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
         }
 
-        // Notes of a small bell, built in code so no sound file is needed.
+        // Sounds are built in code, so the page needs no audio files.
         let audio;
-        function ring(strength) {
+        function speaker() {
           // Browsers only allow sound after the visitor has clicked or typed.
-          if (navigator.userActivation?.hasBeenActive === false) return;
+          if (navigator.userActivation?.hasBeenActive === false) return null;
           try {
             audio ||= new AudioContext();
             audio.resume();
-            const now = audio.currentTime;
-            const partials = [
-              [1, 0.5, 1.6],
-              [2.01, 0.3, 1.1],
-              [2.99, 0.22, 0.8],
-              [4.2, 0.12, 0.5],
-              [5.4, 0.07, 0.3],
-            ];
-            for (const [ratio, level, length] of partials) {
-              const tone = audio.createOscillator();
-              const volume = audio.createGain();
-              tone.frequency.value = 1175 * ratio;
-              volume.gain.setValueAtTime(0.0001, now);
-              volume.gain.exponentialRampToValueAtTime(
-                level * strength * 0.35,
-                now + 0.006,
-              );
-              volume.gain.exponentialRampToValueAtTime(0.0001, now + length);
-              tone.connect(volume).connect(audio.destination);
-              tone.start(now);
-              tone.stop(now + length);
+            return audio;
+          } catch {
+            return null;
+          }
+        }
+        // A tone that starts quickly and fades out.
+        function tone(type, from, to, level, start, length, ...filters) {
+          const out = speaker();
+          if (!out) return;
+          const at = out.currentTime + start;
+          const source = out.createOscillator();
+          const volume = out.createGain();
+          source.type = type;
+          source.frequency.setValueAtTime(from, at);
+          source.frequency.exponentialRampToValueAtTime(to, at + length);
+          volume.gain.setValueAtTime(0.0001, at);
+          volume.gain.exponentialRampToValueAtTime(level, at + Math.min(0.04, length / 6));
+          volume.gain.exponentialRampToValueAtTime(0.0001, at + length);
+          volume.connect(out.destination);
+          if (!filters.length) source.connect(volume);
+          for (const [kind, frequency, sharpness] of filters) {
+            const filter = out.createBiquadFilter();
+            filter.type = kind;
+            filter.frequency.value = frequency;
+            filter.Q.value = sharpness;
+            source.connect(filter).connect(volume);
+          }
+          source.start(at);
+          source.stop(at + length);
+        }
+        function ring(strength) {
+          const partials = [
+            [1, 0.5, 1.6],
+            [2.01, 0.3, 1.1],
+            [2.99, 0.22, 0.8],
+            [4.2, 0.12, 0.5],
+            [5.4, 0.07, 0.3],
+          ];
+          for (const [ratio, level, length] of partials)
+            tone("sine", 1175 * ratio, 1175 * ratio, level * strength * 0.35, 0, length);
+        }
+        function thud(level, frequency, length) {
+          const out = speaker();
+          if (!out) return;
+          const size = Math.ceil(out.sampleRate * length);
+          const buffer = out.createBuffer(1, size, out.sampleRate);
+          const samples = buffer.getChannelData(0);
+          for (let i = 0; i < size; i++)
+            samples[i] = (Math.random() * 2 - 1) * (1 - i / size) ** 2 * level;
+          const source = out.createBufferSource();
+          const filter = out.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = frequency;
+          source.buffer = buffer;
+          source.connect(filter).connect(out.destination);
+          source.start();
+        }
+        function growl() {
+          for (let i = 0; i < 9; i++)
+            tone("sawtooth", 98 - i * 2, 70, 0.3, i * 0.075, 0.1, ["lowpass", 620, 2]);
+        }
+        // The browser's own voice speaks; without one, only `fallback` plays.
+        function say(text, pitch, rate, fallback) {
+          const speech = window.speechSynthesis;
+          const voices = speech?.getVoices() || [];
+          const english = voices.filter((voice) => voice.lang.startsWith("en"));
+          if (!english.length) return fallback?.();
+          speech.cancel();
+          const words = new SpeechSynthesisUtterance(text);
+          words.voice =
+            english.find((voice) =>
+              /\b(male|david|daniel|mark|george|guy|fred)\b/i.test(voice.name),
+            ) || english[0];
+          words.lang = words.voice.lang;
+          words.pitch = pitch;
+          words.rate = rate;
+          speech.speak(words);
+        }
+        function hoHoHo() {
+          for (let i = 0; i < 4; i++)
+            tone(
+              "sawtooth",
+              150 - i * 6,
+              98,
+              0.5,
+              i * 0.3,
+              i === 3 ? 0.55 : 0.24,
+              ["bandpass", 430, 5],
+              ["bandpass", 820, 7],
+            );
+        }
+
+        // Colored sprinkles shared by everything that bursts.
+        const PARTY = ["#ff3b5c", "#ffc93d", "#27c267", "#3d9bff", "#b05cff", "#ff8ad1"];
+        let bits = [];
+        function sprinkle(x, y, colors, count, power = 430, upward = true) {
+          for (let i = 0; i < count; i++) {
+            const angle = upward ? rand(-Math.PI, 0) : rand(0, TAU);
+            const speed = rand(power * 0.2, power);
+            bits.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              color: pick(colors),
+              length: rand(5, 10),
+              angle: rand(0, TAU),
+              spin: rand(-12, 12),
+              age: 0,
+              life: rand(1.1, 2),
+            });
+          }
+        }
+        function createSprinkles() {
+          let scrolled = scrollY;
+          return (dt) => {
+            const shift = scrolled - scrollY;
+            scrolled = scrollY;
+            bits = bits.filter((bit) => (bit.age += dt) < bit.life);
+            const drag = Math.exp(-1.1 * dt);
+            ctx.lineWidth = 3.4;
+            ctx.lineCap = "round";
+            for (const bit of bits) {
+              bit.vx *= drag;
+              bit.vy = bit.vy * drag + 520 * dt;
+              bit.x += bit.vx * dt;
+              bit.y += bit.vy * dt + shift;
+              bit.angle += bit.spin * dt;
+              const dx = (Math.cos(bit.angle) * bit.length) / 2;
+              const dy = (Math.sin(bit.angle) * bit.length) / 2;
+              ctx.globalAlpha = 1 - (bit.age / bit.life) ** 3;
+              ctx.strokeStyle = bit.color;
+              ctx.beginPath();
+              ctx.moveTo(bit.x - dx, bit.y - dy);
+              ctx.lineTo(bit.x + dx, bit.y + dy);
+              ctx.stroke();
             }
-          } catch {}
+            ctx.lineCap = "butt";
+          };
         }
 
         // Gifts, trees and bells: pushed by the pointer, they fall off cards.
@@ -3815,28 +3935,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               grow: 0,
             });
           toys.forEach(settle);
-          let bits = [];
           let scrolled = scrollY;
           let from = null;
 
-          function burst(toy, colors, count) {
-            for (let i = 0; i < count; i++) {
-              const angle = rand(-Math.PI, 0);
-              const speed = rand(90, 430);
-              bits.push({
-                x: toy.x,
-                y: toy.y,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                color: pick(colors),
-                length: rand(5, 10),
-                angle: rand(0, TAU),
-                spin: rand(-12, 12),
-                age: 0,
-                life: rand(1.1, 2),
-              });
-            }
-          }
           function leave(toy, wait) {
             toy.state = "gone";
             toy.wait = wait;
@@ -3904,16 +4005,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 toy.vx *= 0.5;
                 return;
               }
-              burst(toy, ["#ffd34d", "#fff2b0"], 8);
+              sprinkle(toy.x, toy.y, ["#ffd34d", "#fff2b0"], 8);
               return leave(toy, 5);
             }
-            if (toy.symbol === "🎁")
-              burst(
-                toy,
-                ["#ff3b5c", "#ffc93d", "#27c267", "#3d9bff", "#b05cff", "#ff8ad1"],
-                90,
-              );
-            else burst(toy, ["#1f8f4a", "#2fbf65", "#14683a", "#ffd34d"], 36);
+            const needles = ["#1f8f4a", "#2fbf65", "#14683a", "#ffd34d"];
+            if (toy.symbol === "🎁") sprinkle(toy.x, toy.y, PARTY, 90);
+            else sprinkle(toy.x, toy.y, needles, 36);
             leave(toy, 5);
           }
           function fall(toy, dt) {
@@ -3977,27 +4074,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
               emoji(toy.symbol, toy.x, toy.y, SIZE * toy.grow, toy.angle);
             }
             from = pointer.seen ? { x: pointer.x, y: pointer.y } : null;
-
-            bits = bits.filter((bit) => (bit.age += dt) < bit.life);
-            const drag = Math.exp(-1.1 * dt);
-            ctx.lineWidth = 3.4;
-            ctx.lineCap = "round";
-            for (const bit of bits) {
-              bit.vx *= drag;
-              bit.vy = bit.vy * drag + 520 * dt;
-              bit.x += bit.vx * dt;
-              bit.y += bit.vy * dt + shift;
-              bit.angle += bit.spin * dt;
-              const dx = (Math.cos(bit.angle) * bit.length) / 2;
-              const dy = (Math.sin(bit.angle) * bit.length) / 2;
-              ctx.globalAlpha = 1 - (bit.age / bit.life) ** 3;
-              ctx.strokeStyle = bit.color;
-              ctx.beginPath();
-              ctx.moveTo(bit.x - dx, bit.y - dy);
-              ctx.lineTo(bit.x + dx, bit.y + dy);
-              ctx.stroke();
-            }
-            ctx.lineCap = "butt";
           };
         }
 
@@ -4061,38 +4137,326 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
         }
 
-        // Santa crosses the sky from right to left, then takes a break.
+        // Santa crosses the sky from right to left and loses gifts on the way.
+        // A click in front of the reindeer makes them crash: Santa flies off,
+        // gets angry, throws a gift that explodes, and climbs back in.
         function createSanta() {
+          const LENGTH = { crash: 0.95, angry: 2.4, throw: 0.85, calm: 0.9, back: 0.95, cheer: 2.6 };
+          const cards = all(".card");
+          const cap = new Image();
+          cap.src =
+            "data:image/svg+xml," +
+            encodeURIComponent(
+              CAP.replace(
+                "<svg ",
+                '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" ',
+              ),
+            );
+          let size = 40;
           let x = width + 40;
           let wait = 1.5;
-          return (dt, time) => {
-            if ((wait -= dt) > 0) return;
-            const size = Math.min(46, Math.max(32, width / 26));
-            x -= 125 * dt;
-            if (x < -size * 6) {
-              x = width + 40;
-              wait = rand(6, 11);
-              return;
+          let state = "ride";
+          let clock = 0;
+          let seconds = 0;
+          let block = null;
+          let landed = null;
+          let greeting = 0;
+          let nextGift = 1.2;
+          let gifts = [];
+          let stars = [];
+          let scrolled = scrollY;
+          let cursor = "";
+          // Voices load in the background, so ask for them early.
+          window.speechSynthesis?.getVoices();
+
+          const path = (offset) =>
+            height * 0.24 +
+            Math.sin((x + offset) / 90) * 16 +
+            Math.sin(seconds * 6) * (state === "ride" ? 2 : 0.6);
+          const sleigh = () => size * 3.5;
+          const seat = () => ({
+            x: x + sleigh() + size * 0.1,
+            y: path(sleigh()) - size * 0.42,
+          });
+          const middle = () => ({ x: width / 2, y: height / 2 });
+          // A point on a curved jump between two places.
+          const jump = (a, b, k, rise) => ({
+            x: a.x + (b.x - a.x) * k,
+            y: a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * rise,
+          });
+          function enter(next) {
+            state = next;
+            clock = 0;
+          }
+          function drop(count) {
+            for (let i = 0; i < count; i++)
+              gifts.push({
+                x: x + sleigh() + size * rand(0.5, 0.9),
+                y: path(sleigh()) - size * 0.2,
+                vx: count > 1 ? rand(-160, 120) : rand(-60, 30),
+                vy: count > 1 ? rand(-260, -120) : rand(-90, -30),
+                angle: 0,
+                spin: rand(-4, 4),
+              });
+          }
+
+          santaAt = (px, py) => {
+            if (state !== "ride" || wait > 0 || block) return "";
+            if (Math.abs(py - path(0)) > size * 1.4) return "";
+            if (px > x - 200 && px < x + size * 0.7) return "front";
+            if (px >= x + size * 0.7 && px < x + sleigh() + size * 0.9)
+              return "sleigh";
+            return "";
+          };
+          document.addEventListener("click", (event) => {
+            if (event.target.closest?.("a, button, summary")) return;
+            const spot = santaAt(event.clientX, event.clientY);
+            if (spot === "front")
+              block = {
+                x: Math.max(100, Math.min(event.clientX, x - size * 0.6)),
+                age: 0,
+              };
+            else if (spot === "sleigh" && greeting <= 0) {
+              cheer();
+              drop(1);
             }
-            const base = height * 0.24;
-            const path = (offset) =>
-              base + Math.sin((x + offset) / 90) * 16 + Math.sin(time * 6) * 2;
-            const sleigh = size * 3.5;
+          });
+          function cheer() {
+            greeting = LENGTH.cheer;
+            say("Ho, ho, ho, ho, hooo! Merry Christmas!", 0.35, 0.85, hoHoHo);
+          }
+
+          function next() {
+            if (state === "crash") {
+              growl();
+              say("Hey! Watch where you are going!", 0.1, 1.15);
+              enter("angry");
+            } else if (state === "angry") enter("throw");
+            else if (state === "throw") {
+              const { x: cx, y: cy } = middle();
+              thud(0.8, 900, 0.7);
+              ring(0.8);
+              sprinkle(cx, cy, PARTY, 240, Math.max(700, width * 0.85), false);
+              stars = Array.from({ length: 46 }, () => ({
+                x: rand(0, width),
+                y: rand(0, height),
+                size: rand(16, 38),
+                delay: rand(0, 1),
+                age: 0,
+              }));
+              enter("calm");
+            } else if (state === "calm") enter("back");
+            else if (state === "back") {
+              block = null;
+              cheer();
+              enter("cheer");
+            } else enter("ride");
+          }
+
+          function moveGifts(dt) {
+            const shift = scrolled - scrollY;
+            scrolled = scrollY;
+            gifts = gifts.filter((gift) => {
+              const before = gift.y + shift;
+              gift.vy += 520 * dt;
+              gift.x += gift.vx * dt;
+              gift.y = before + gift.vy * dt;
+              gift.angle += gift.spin * dt;
+              let ground = height;
+              for (const card of cards) {
+                const rect = card.getBoundingClientRect();
+                if (gift.x < rect.left || gift.x > rect.right) continue;
+                if (rect.width && before + 9 <= rect.top + 4)
+                  ground = Math.min(ground, rect.top);
+              }
+              if (gift.vy > 0 && gift.y + 9 >= ground) {
+                sprinkle(gift.x, ground - 6, PARTY, 22, 260);
+                return false;
+              }
+              ctx.globalAlpha = 1;
+              emoji("🎁", gift.x, gift.y, size * 0.52, gift.angle);
+              return true;
+            });
+          }
+          function drawStars(dt) {
+            stars = stars.filter((star) => (star.age += dt) < star.delay + 1.3);
+            for (const star of stars) {
+              const k = (star.age - star.delay) / 1.3;
+              if (k <= 0) continue;
+              ctx.globalAlpha = Math.sin(k * Math.PI);
+              emoji("✨", star.x, star.y, star.size * (0.6 + k * 0.6));
+            }
+          }
+          function drawBubble(text, at, color) {
+            ctx.font = "700 15px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const half = ctx.measureText(text).width / 2 + 14;
+            const bx = Math.max(half + 8, Math.min(width - half - 8, at.x));
+            const by = at.y - size * 1.25;
+            const tail = Math.max(bx - half + 14, Math.min(bx + half - 14, at.x));
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#fff";
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tail - 7, by + 15);
+            ctx.lineTo(tail, by + 26);
+            ctx.lineTo(tail + 7, by + 15);
+            ctx.arcTo(bx + half, by + 15, bx + half, by - 15, 14);
+            ctx.arcTo(bx + half, by - 15, bx - half, by - 15, 14);
+            ctx.arcTo(bx - half, by - 15, bx - half, by + 15, 14);
+            ctx.arcTo(bx - half, by + 15, bx, by + 15, 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.fillText(text, bx, by + 1);
+          }
+          // An angry face with Santa's beard and cap.
+          function drawAngry(at, shake) {
+            const face = size * 0.85;
+            const px = at.x + shake;
+            emoji("😡", px, at.y, face);
+            ctx.fillStyle = "#fff";
+            for (let i = 0; i <= 6; i++) {
+              const angle = 0.12 * Math.PI + (i / 6) * 0.76 * Math.PI;
+              dot(
+                px + Math.cos(angle) * face * 0.47,
+                at.y + Math.sin(angle) * face * 0.5,
+                face * 0.14,
+              );
+            }
+            if (cap.complete && cap.naturalWidth) {
+              const wide = face * 1.15;
+              ctx.drawImage(cap, px - wide * 0.5, at.y - face * 1.05, wide, wide * 0.83);
+            }
+            emoji("💢", px + face * 0.75, at.y - face * 0.45, face * 0.5);
+          }
+          function drawSled() {
+            const long = sleigh();
+            const halted = state !== "ride" && state !== "cheer";
+            const jolt = state === "crash" ? Math.sin(clock * 45) * 4 * (1 - clock / LENGTH.crash) : 0;
             ctx.globalAlpha = 0.9;
             ctx.strokeStyle = "#a8743a";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(x + size * 0.4, path(0));
             ctx.lineTo(x + size * 1.6, path(size * 1.2));
-            ctx.lineTo(x + sleigh, path(sleigh) + size * 0.1);
+            ctx.lineTo(x + long, path(long) + size * 0.1);
             ctx.stroke();
             ctx.globalAlpha = 1;
-            for (const place of [0, 1.2, 2.4])
-              emoji("🦌", x + size * place, path(size * place), size);
-            emoji("🎅", x + sleigh + size * 0.1, path(sleigh) - size * 0.42, size * 0.85);
-            emoji("🛷", x + sleigh, path(sleigh) + size * 0.2, size * 1.15);
+            [0, 1.2, 2.4].forEach((place, i) =>
+              emoji(
+                "🦌",
+                x + size * place + jolt,
+                path(size * place),
+                size,
+                halted ? (i % 2 ? 0.16 : -0.2) : 0,
+              ),
+            );
+            // The load of gifts behind the seat.
+            for (const [side, up, scale] of [
+              [0.72, 0.22, 0.56],
+              [0.45, 0.4, 0.5],
+              [0.98, 0.42, 0.46],
+              [0.72, 0.62, 0.46],
+            ])
+              emoji(
+                "🎁",
+                x + long + size * side + jolt,
+                path(long) - size * up + Math.sin(seconds * 9 + side * 9) * 1.2,
+                size * scale,
+                Math.sin(seconds * 5 + up * 9) * 0.12,
+              );
+          }
+
+          return (dt, time) => {
+            seconds = time;
+            size = Math.min(46, Math.max(32, width / 26));
+            moveGifts(dt);
+            drawStars(dt);
+            const over = santaAt(pointer.x, pointer.y) ? "pointer" : "";
+            if (over !== cursor) root.style.cursor = cursor = over;
+            if ((wait -= dt) > 0) return;
+
+            clock += dt;
+            greeting -= dt;
+            if (state === "ride") {
+              x -= 125 * dt;
+              if ((nextGift -= dt) <= 0) {
+                if (x > -sleigh() && x < width - sleigh()) drop(1);
+                nextGift = rand(1.1, 2.3);
+              }
+              if (block && x - size * 0.5 <= block.x + size * 0.35) {
+                landed = {
+                  x: Math.max(size * 0.9, block.x - size * 1.9),
+                  y: path(0) + size * 0.35,
+                };
+                thud(0.9, 500, 0.45);
+                sprinkle(block.x, path(0), ["#fff", "#dfe9ff", "#b9caee"], 40, 300);
+                drop(3);
+                enter("crash");
+              } else if (x < -size * 6) {
+                x = width + 40;
+                wait = rand(6, 11);
+                block = null;
+                return;
+              }
+            } else if (clock >= LENGTH[state]) next();
+
+            const long = sleigh();
+            if (block) {
+              block.age += dt;
+              const pop = Math.min(1, block.age * 6);
+              const lean = state === "ride" ? 0 : -0.5;
+              ctx.globalAlpha = 1;
+              emoji("⛄", block.x, path(0) + size * 0.1, size * 0.95 * pop, lean);
+            }
+            drawSled();
+
+            const home = seat();
+            const k = Math.min(1, clock / LENGTH[state] || 0);
+            let santa = home;
+            let turn = 0;
+            if (state === "crash") {
+              santa = jump(home, landed, k, size * 2);
+              turn = -k * TAU * 2;
+            } else if (state === "back") {
+              santa = jump(landed, home, k, size * 2.2);
+              turn = k * TAU;
+            } else if (state !== "ride" && state !== "cheer") santa = landed;
+            else if (greeting > 0) {
+              const hop = Math.abs(Math.sin(greeting * 7)) * size * 0.16;
+              santa = { x: home.x, y: home.y - hop };
+            }
+
+            const away = state !== "ride" && state !== "cheer";
+            if (away) {
+              // A small snowdrift for Santa to land on.
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = "#eef3ff";
+              ctx.beginPath();
+              ctx.ellipse(landed.x, landed.y + size * 0.52, size * 0.95, size * 0.22, 0, 0, TAU);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            if (state === "angry" || state === "throw")
+              drawAngry(santa, Math.sin(time * 45) * (state === "angry" ? 2.2 : 0.8));
+            else emoji("🎅", santa.x, santa.y, size * 0.85, turn);
+            emoji("🛷", x + long, path(long) + size * 0.2, size * 1.15);
+
+            if (state === "angry") drawBubble("Hey! Watch out! 😤", santa, "#c4202f");
+            if (state === "throw") {
+              const parcel = jump(santa, middle(), k, height * 0.16);
+              emoji("🎁", parcel.x, parcel.y, size * (0.6 + k * 1.6), k * TAU * 2);
+            }
+            if (greeting > 0 && !away)
+              drawBubble("Ho ho ho! Merry Christmas! 🎄", santa, "#14683a");
+
+            if (away) return;
             for (let i = 0; i < 9; i++) {
-              const behind = sleigh + size * (0.9 + i * 0.32);
+              const behind = long + size * (1.25 + i * 0.32);
               ctx.globalAlpha = (1 - i / 9) * (0.6 + 0.4 * Math.sin(time * 9 + i));
               emoji("✨", x + behind, path(behind) + size * 0.2, 14);
             }
@@ -4112,6 +4476,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         if (theme.droplets) layers.push(createDroplets());
         if (theme.shells) layers.push(createShells(theme.shells));
         if (theme.santa) layers.push(createSanta());
+        if (theme.toys) layers.push(createSprinkles());
 
         let last = performance.now();
         let time = 0;
