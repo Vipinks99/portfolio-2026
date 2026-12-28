@@ -6804,7 +6804,9 @@
       style.textContent = CSS;
       document.head.append(style);
     }
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still =
+      matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !document.documentElement.hasAttribute("data-motion");
     const root = document.createElement("div");
     root.id = "story";
     root.tabIndex = -1;
