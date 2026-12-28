@@ -760,6 +760,14 @@
         font-weight: 700;
         animation: rise 0.6s;
       }
+      .greeting span {
+        display: inline-block;
+      }
+      #motion {
+        display: block;
+        width: fit-content;
+        margin: 0 0 18px;
+      }
       .sky {
         position: absolute;
         inset: 0;
@@ -965,7 +973,8 @@
         display: grid;
         gap: 12px;
       }
-      #cap ~ .festive {
+      #cap ~ .festive,
+      #party ~ .festive {
         bottom: 96px;
       }
       .festive .round {
@@ -1118,9 +1127,9 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        *,
-        *:before,
-        *:after {
+        html:not([data-motion]) *,
+        html:not([data-motion]) *:before,
+        html:not([data-motion]) *:after {
           animation: none !important;
           transition: none !important;
           scroll-behavior: auto !important;
@@ -1216,8 +1225,12 @@
           margin: 22px auto 0;
         }
         /* The seasonal greeting takes a row above the photo. */
-        #home .wrap.greeted .art {
+        #home .wrap.greeted .art,
+        #home .wrap.switched .art {
           grid-row: 5;
+        }
+        #home .wrap.greeted.switched .art {
+          grid-row: 6;
         }
         .intro {
           margin: 18px auto;
@@ -2612,6 +2625,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       }
       saveButtons.forEach((button) => (button.onclick = saveContact));
 
+      // Whether to hold still: the device asks for less motion and the visitor
+      // has not turned animations on here.
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const still = () =>
+        reducedMotion.matches && !document.documentElement.hasAttribute("data-motion");
+      try {
+        if (localStorage.getItem("motion") === "on")
+          document.documentElement.setAttribute("data-motion", "");
+      } catch {}
+
       // Seasonal themes, chosen from the visitor's local date.
       // Colors: [light accent, dark accent, button start, button end].
       const THEMES = {
@@ -3050,7 +3073,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       let wornCap = null;
       function addCap() {
         const photo = $(".art img");
-        const still = matchMedia("(prefers-reduced-motion: reduce)");
         const button = document.createElement("button");
         button.id = "cap";
         button.type = "button";
@@ -3130,7 +3152,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
           worn.remove();
           wornCap = null;
-          if (still.matches) return finish();
+          if (still()) return finish();
           flying = true;
           if (wearing) scrollTo({ top: 0, behavior: "smooth" });
           const cap = make("flying");
@@ -3217,7 +3239,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           timer.hidden = true;
           message.textContent =
             "🎆 Wishing you a year full of joy, health and success! 🎆";
-          $(".greeting").textContent = "🎉 Happy New Year " + year;
+          season.greeting = "🎉 Happy New Year " + year;
+          setBadge();
           return false;
         }
         const waiting = update();
@@ -3537,7 +3560,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       // An umbrella that flies from its button and opens over the photo.
       function addUmbrella(add) {
         const photo = $(".art img");
-        const still = matchMedia("(prefers-reduced-motion: reduce)");
         const holder = document.createElement("template");
         holder.innerHTML = UMBRELLA;
         const element = holder.content.firstElementChild;
@@ -3577,7 +3599,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           };
           document.body.append(element);
           place();
-          if (still.matches) return finish();
+          if (still()) return finish();
           flying = true;
           element.style.zIndex = 7;
           if (opening) scrollTo({ top: 0, behavior: "smooth" });
@@ -3619,8 +3641,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       }
 
       // Shows a theme and returns a function that takes it away again.
-      function startSeason({ id, winter, greeting }) {
-        const theme = THEMES[id];
+      function startSeason({ id, winter, theme = THEMES[id] }) {
         const root = document.documentElement;
         const undo = [];
         const stop = () => undo.forEach((step) => step());
@@ -3635,18 +3656,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           );
           undo.push(() => delete root.dataset.season);
         }
-        if (greeting || theme.greeting) {
-          const badge = document.createElement("p");
-          badge.className = "greeting";
-          badge.textContent = greeting || theme.greeting;
-          $(".hello").before(badge);
-          const wrap = badge.closest(".wrap");
-          wrap.classList.add("greeted");
-          undo.push(() => {
-            badge.remove();
-            wrap.classList.remove("greeted");
-          });
-        }
         if (theme.sky) {
           const sky = document.createElement("div");
           sky.className = "sky";
@@ -3659,11 +3668,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           $("#home").append(sky);
           undo.push(() => sky.remove());
         }
-        if (theme.cap) addCap();
         if (theme.stories || theme.umbrella) undo.push(addActions(theme));
-        // The countdown needs <dialog>, which older browsers lack.
-        if (theme.countdown && window.HTMLDialogElement) addCountdown();
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
+        if (still()) return stop;
 
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
@@ -5356,6 +5362,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           bubble.setAttribute("aria-hidden", "true");
           bubble.hidden = true;
           document.body.append(bubble);
+          undo.push(() => bubble.remove());
           loadClip("bone-crack.mp3");
           loadClip("santa-happy.mp3");
           loadClip("koun-hai-re.mp3");
@@ -5442,11 +5449,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             crash(x - size * 0.85);
             return true;
           };
-          document.addEventListener("pointerdown", (event) => {
+          listen(document, "pointerdown", (event) => {
             pressed = { x: event.clientX, y: event.clientY };
           });
           // iPhones send no click for taps on plain page areas.
-          document.addEventListener("pointerup", (event) => {
+          listen(document, "pointerup", (event) => {
             if (event.button !== 0 || !event.isPrimary) return;
             if (event.target.closest?.("a, button, summary, dialog")) return;
             // Letting go of a snowball after a drag is a throw, not a click.
@@ -5725,7 +5732,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
           layers.push(createToys(theme.toys));
           // Safari only unlocks sound during the tap, click or key press itself.
           for (const type of ["touchend", "click", "keydown"])
-            document.addEventListener(type, speaker, { once: true });
+            listen(document, type, speaker, { once: true });
+          undo.push(() => audio && audio.close());
         }
         if (theme.monsoon) layers.push(createMonsoon());
         if (theme.kites) layers.push(createKites(theme.kites));
@@ -5762,96 +5770,257 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         return stop;
       }
 
+      const recall = (key, life) => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key));
+          return Date.now() - saved.time < life ? saved : null;
+        } catch {
+          return null;
+        }
+      };
+      const remember = (key, value) => {
+        try {
+          localStorage.setItem(key, JSON.stringify({ ...value, time: Date.now() }));
+        } catch {}
+      };
+      async function getJSON(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw Error(response.status);
+        return response.json();
+      }
+      // The visitor's position, asked for once per visit and never stored.
+      let position = null;
+      async function locate() {
+        if (position) return position;
+        // After a refusal, wait a day before asking again, unless the visitor
+        // has since allowed it in the browser's settings.
+        if (recall("weather-refused", 864e5)) {
+          const state = await navigator.permissions
+            ?.query({ name: "geolocation" })
+            .catch(() => null);
+          if (state?.state !== "granted") return null;
+        }
+        const { coords } = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            maximumAge: 6e5,
+            timeout: 15000,
+          }),
+        );
+        return (position = coords);
+      }
+      // One decimal is about 11 km: enough for weather, vague on purpose.
+      const forecast = ({ latitude, longitude }, fields) =>
+        getJSON(
+          "https://api.open-meteo.com/v1/forecast?latitude=" +
+            latitude.toFixed(1) +
+            "&longitude=" +
+            longitude.toFixed(1) +
+            "&current=" +
+            fields,
+        ).then(({ current }) => current);
+      async function mainForecast(place) {
+        const current = await forecast(
+          place,
+          "temperature_2m,is_day,weather_code,wind_speed_10m,wind_gusts_10m",
+        );
+        if (!Number.isFinite(current.weather_code)) return null;
+        return {
+          code: current.weather_code,
+          degrees: Math.round(current.temperature_2m),
+          day: current.is_day === 1,
+          windy: current.wind_speed_10m >= 35 || current.wind_gusts_10m >= 60,
+        };
+      }
+      // A second forecast model, better at the light rain the first one misses.
+      const drizzle = async (place) =>
+        (await forecast(place, "weather_code&models=ecmwf_ifs025")).weather_code >= 51;
+      // Whether rain radar sees rain over the visitor right now. The forecast
+      // is calculated, so it can miss a shower that radar has measured.
+      async function radarRain({ latitude, longitude }) {
+        const { host, radar } = await getJSON(
+          "https://api.rainviewer.com/public/weather-maps.json",
+        );
+        const frame = radar.past[radar.past.length - 1];
+        if (Date.now() / 1000 - frame.time > 2400) return false;
+        // Only the map tile, over 200 km wide, is requested; the exact spot
+        // on it is worked out here.
+        const zoom = 7;
+        const angle = (latitude * Math.PI) / 180;
+        const x = ((longitude + 180) / 360) * 2 ** zoom;
+        const y = ((1 - Math.asinh(Math.tan(angle)) / Math.PI) / 2) * 2 ** zoom;
+        const tile = new Image();
+        tile.crossOrigin = "anonymous";
+        await new Promise((resolve, reject) => {
+          tile.onload = resolve;
+          tile.onerror = reject;
+          tile.src = `${host}${frame.path}/256/${zoom}/${Math.floor(x)}/${Math.floor(y)}/2/0_0.png`;
+        });
+        const map = document.createElement("canvas");
+        map.width = map.height = 256;
+        const pen = map.getContext("2d");
+        pen.drawImage(tile, 0, 0);
+        // A 7 pixel square is about 7 km wide in India. Rain is opaque; faint
+        // pixels are haze, insects and echoes.
+        const { data } = pen.getImageData((x % 1) * 256 - 3, (y % 1) * 256 - 3, 7, 7);
+        let wet = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 200) wet++;
+        return wet >= 8;
+      }
       // The weather where the visitor is, or null if it cannot be known.
       async function visitorWeather() {
-        const read = (key, life) => {
-          try {
-            const saved = JSON.parse(localStorage.getItem(key));
-            return Date.now() - saved.time < life ? saved : null;
-          } catch {
-            return null;
-          }
-        };
-        const save = (key, value) => {
-          try {
-            localStorage.setItem(key, JSON.stringify({ ...value, time: Date.now() }));
-          } catch {}
-        };
-        // Reuse a recent report; only the weather is kept, never the location.
-        const recent = read("weather", 30 * 6e4);
+        const recent = recall("weather", 6e5);
         if (recent) return recent;
-        // After a refusal, wait a week before asking again.
-        if (!navigator.geolocation || read("weather-refused", 7 * 864e5)) return null;
+        if (!navigator.geolocation) return null;
         try {
-          const { coords } = await new Promise((resolve, reject) =>
-            navigator.geolocation.getCurrentPosition(resolve, reject, {
-              maximumAge: 36e5,
-              timeout: 15000,
-            }),
+          const place = await locate();
+          if (!place) return null;
+          const late = new Promise((resolve) => setTimeout(resolve, 12000));
+          const [expected, measured, light] = await Promise.all(
+            [mainForecast, radarRain, drizzle].map((ask) =>
+              Promise.race([ask(place).catch(() => null), late]),
+            ),
           );
-          // One decimal is about 11 km: enough for weather, vague on purpose.
-          const response = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=" +
-              coords.latitude.toFixed(1) +
-              "&longitude=" +
-              coords.longitude.toFixed(1) +
-              "&current=temperature_2m,is_day,weather_code,wind_speed_10m,wind_gusts_10m",
-          );
-          if (!response.ok) return null;
-          const { current } = await response.json();
-          const weather = {
-            code: current.weather_code,
-            degrees: Math.round(current.temperature_2m),
-            day: current.is_day === 1,
-            windy: current.wind_speed_10m >= 35 || current.wind_gusts_10m >= 60,
-          };
-          if (!Number.isFinite(weather.code) || !Number.isFinite(weather.degrees))
-            return null;
-          save("weather", weather);
+          const weather = expected || (measured ? { code: 3, day: true } : null);
+          if (!weather) return null;
+          // Light rain counts only under a sky the main forecast calls overcast.
+          const raining = measured || (light && weather.code >= 3);
+          if (raining && weather.code < 51) weather.code = weather.degrees < 1 ? 71 : 61;
+          remember("weather", weather);
           return weather;
         } catch (error) {
-          if (error.code === 1) save("weather-refused");
+          if (error.code === 1) remember("weather-refused");
           return null;
         }
       }
-      // The theme for a weather report (WMO codes), or null to keep the season.
-      function weatherTheme({ code, degrees, day, windy }, season) {
-        const show = (id, label) => ({
+      // What a weather report (WMO codes) says and which theme it brings, if
+      // any. `falls` marks weather that also takes over on a festival.
+      function describe({ code, degrees, day, windy }) {
+        const show = (label, id, falls) => ({
+          text:
+            label + " near you" + (Number.isFinite(degrees) ? ` · ${degrees}°C` : ""),
           id,
-          winter: id === "winter",
-          greeting: label + " near you · " + degrees + "°C",
+          falls,
         });
-        if (code >= 95) return show("storm", "⛈️ Thunderstorm");
+        if (code >= 95) return show("⛈️ Thunderstorm", "storm", true);
         if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-          return show("winter", "❄️ Snowing");
-        if (code >= 51) return show("rain", "🌧️ Raining");
-        if (windy) return show("wind", "💨 Windy");
-        // Calm days keep the season, unless it is hot or the season itself
-        // promises sun or rain that is not there.
-        const wet = season === "monsoon" || season === "summer";
-        if (code < 3 && (wet || degrees >= 25))
-          return day ? show("summer", "☀️ Sunny") : show("night", "🌙 Clear night");
-        if (code >= 3 && wet)
-          return show("cloudy", code >= 45 ? "🌫️ Foggy" : "☁️ Cloudy");
-        return null;
+          return show("❄️ Snowing", "winter", true);
+        if (code >= 51) return show("🌧️ Raining", "rain", true);
+        if (windy) return show("💨 Windy", "wind", true);
+        // Calm days keep the season's look, unless it is hot or the season
+        // itself promises sun or rain that is not there.
+        const wet = season.id === "monsoon" || season.id === "summer";
+        if (code < 3) {
+          const id = day ? "summer" : "night";
+          return show(day ? "☀️ Sunny" : "🌙 Clear night", (wet || degrees >= 25) && id);
+        }
+        return show(code >= 45 ? "🌫️ Foggy" : "☁️ Cloudy", wet && "cloudy");
       }
 
       const season = seasonFor(new Date());
-      const stopSeason = startSeason(season);
-      // Festivals keep their own theme; plain seasons follow the weather.
-      if (["winter", "spring", "summer", "monsoon", "autumn"].includes(season.id))
-        visitorWeather().then((weather) => {
-          const live = weather && weatherTheme(weather, season.id);
-          if (!live) return;
-          stopSeason();
-          startSeason(live);
-          const credit = document.createElement("a");
-          credit.href = "https://open-meteo.com/";
-          credit.target = "_blank";
-          credit.rel = "noopener noreferrer";
-          credit.textContent = "Weather data by Open-Meteo.com";
-          $("footer").append(" · ", credit);
+      season.greeting ||= THEMES[season.id].greeting;
+      const plain = ["winter", "spring", "summer", "monsoon", "autumn"].includes(season.id);
+      let live = null; // The described weather, once known.
+      let stopSeason = null;
+      let look = null;
+
+      // The weather comes first, then the festival.
+      function setBadge() {
+        const texts = [live && live.text, season.greeting].filter(Boolean);
+        let badge = $(".greeting");
+        if (!texts.length) return;
+        if (!badge) {
+          badge = document.createElement("p");
+          badge.className = "greeting";
+          $(".hello").before(badge);
+          badge.closest(".wrap").classList.add("greeted");
+        }
+        if (badge.textContent === texts.join(" · ")) return;
+        badge.textContent = "";
+        // Each part stays whole when a phone needs two lines.
+        texts.forEach((text, i) => {
+          const part = document.createElement("span");
+          part.textContent = text;
+          if (i) badge.append(" · ");
+          badge.append(part);
         });
+      }
+      // Draws the season, the weather, or a festival in that weather.
+      function showSeason() {
+        setBadge();
+        const id = live && (plain || live.falls) ? live.id || null : null;
+        const next = id + still();
+        if (next === look) return;
+        look = next;
+        if (stopSeason) stopSeason();
+        if (!id) stopSeason = startSeason(season);
+        else if (plain) stopSeason = startSeason({ id, winter: id === "winter" });
+        else {
+          // The festival keeps its colors, decorations and story; the weather
+          // decides the sky and everything that falls from it.
+          const { sky, monsoon, umbrella } = THEMES[id];
+          const theme = { ...THEMES[season.id], sky, monsoon, umbrella };
+          delete theme.fall;
+          delete theme.confetti;
+          stopSeason = startSeason({ id: season.id, winter: id === "winter", theme });
+        }
+      }
+      // These two come first: the other buttons stack above them.
+      if (THEMES[season.id].cap) addCap();
+      // The countdown needs <dialog>, which older browsers lack.
+      if (THEMES[season.id].countdown && window.HTMLDialogElement) addCountdown();
+      showSeason();
+
+      // Checks the weather on every day of the year and again while the page
+      // stays open, so the page changes when the weather does.
+      let checking = false;
+      let nextCheck;
+      async function checkWeather() {
+        if (checking || document.hidden) return;
+        checking = true;
+        clearTimeout(nextCheck);
+        const weather = await visitorWeather();
+        checking = false;
+        nextCheck = setTimeout(checkWeather, (weather ? 10 : 2) * 6e4 + 1000);
+        if (!weather) return;
+        if (!$("#credit")) {
+          const credit = document.createElement("span");
+          credit.id = "credit";
+          credit.innerHTML = ` · Weather data by
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> and
+            <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>`;
+          $("footer").append(credit);
+        }
+        live = describe(weather);
+        // Never swap the theme behind an open story.
+        (function apply() {
+          if ($("#story")) return setTimeout(apply, 2000);
+          showSeason();
+        })();
+      }
+      checkWeather();
+      document.addEventListener("visibilitychange", checkWeather);
+
+      // Devices set to reduce motion start still, with a switch to play.
+      if (reducedMotion.matches) {
+        const button = document.createElement("button");
+        button.id = "motion";
+        button.type = "button";
+        button.className = "btn";
+        const label = () =>
+          (button.textContent = still() ? "▶ Turn on animations" : "⏸ Turn off animations");
+        label();
+        button.onclick = () => {
+          const play = still();
+          document.documentElement.toggleAttribute("data-motion", play);
+          try {
+            localStorage.setItem("motion", play ? "on" : "off");
+          } catch {}
+          label();
+          showSeason();
+        };
+        $(".hello").before(button);
+        button.closest(".wrap").classList.add("switched");
+      }
     </script>
   </body>
 </html>
